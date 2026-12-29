@@ -60,21 +60,30 @@ Good to know:
 
 ## Install
 
-1. Download the APK from [Releases](https://github.com/tcsevens/Molette/releases).
-2. Turn on ADB debugging on the box, then:
+1. **Download** [molette-1.0.apk](https://github.com/tcsevens/Molette/raw/main/apk/molette-1.0.apk). It's also in [Releases](https://github.com/tcsevens/Molette/releases).
+2. **Put it on the box.** The easy way is a file manager with network transfer, such as **File Manager +** from the Play Store:
+   - On the box, open File Manager + and choose **Access from network**. It shows an address.
+   - On a computer on the same network, open that address in the file explorer and copy the APK into the `Download` folder.
+
+   You can also download the APK straight on the box with a web browser, or use a USB stick.
+3. **Install it.** In the file manager, open the APK and choose **Install**. The first time, Android asks you to allow the file manager to install apps.
+4. **Open Molette.** It shows how to turn on its accessibility service, then opens the right settings.
+
+To update, install the new APK over the old one. Your settings stay.
+
+<details>
+<summary>Android refuses to turn the accessibility service on ("Restricted setting")</summary>
+
+Android 13 and later can block this for apps installed from a file. From a computer with [ADB](https://developer.android.com/tools/adb), with debugging turned on in the box's developer options:
 
 ```bash
 adb connect BOX_ADDRESS:5555
-adb install -r molette-1.0.apk
-```
-
-3. Open **Molette**. It shows how to turn on its accessibility service, then opens the right settings.
-
-If Android refuses to turn the service on:
-
-```bash
 adb shell appops set io.github.tcsevens.molette ACCESS_RESTRICTED_SETTINGS allow
 ```
+
+Then turn the service on again.
+
+</details>
 
 ## Privacy
 
