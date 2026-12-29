@@ -53,7 +53,7 @@ Android 8 or later is needed.
 Good to know:
 
 - **Volume keys.** On some setups the remote talks straight to the TV, and its volume keys never reach the box. The bar still shows the right volume, but "Volume per press" has no effect on the remote.
-- **Without UPnP.** Everything works on a Beam with UPnP turned off, the volume limit included.
+- **Without UPnP.** The volume, mute and sound modes work on a Beam with UPnP turned off. Setting the volume limit doesn't: the Sonos refuses it. Turn UPnP on in the Sonos app to set it. It stays when you turn UPnP off again.
 - **Sound modes** are only on Sonos home theater speakers. On others they're grayed out.
 - **Power button.** Android never passes the real one on to apps. Another button can put the box to sleep (Android 9 or later), which turns the TV off if HDMI-CEC is set up for it.
 - **Holding OK.** A short press on OK still goes to the app you're watching. Before Android 13, that app also gets the long one.
