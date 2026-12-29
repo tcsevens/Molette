@@ -1,0 +1,5 @@
+build/
+*.apk
+*.idsig
+# The signing key is private.
+*.jks

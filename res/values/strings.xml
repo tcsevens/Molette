@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Molette</string>
+    <string name="log">Log</string>
+    <string name="access">Accessibility</string>
+    <string name="access_why">%s needs the accessibility service to show the bar over your apps and to receive the volume keys. Turn it on like this:</string>
+    <string name="access_stuck">%s is on, but it isn\'t running. Turn it off, then on again.</string>
+    <string name="access_go">OK, open the settings</string>
+    <string name="back">Back</string>
+    <string name="later">Later</string>
+    <string name="power_has">“%s” turns the TV on or off.</string>
+    <string name="mute_has">“%s” mutes and unmutes.</string>
+    <string name="power_why">Choose a button that you don\'t use. It puts this box to sleep, and the box turns the TV off over HDMI-CEC. Waking the box turns the TV back on.</string>
+    <string name="mute_why">Choose a button on your remote that you don\'t use. It will only mute and unmute.</string>
+    <string name="choose">Choose a button</string>
+    <string name="choose_other">Choose another button</string>
+    <string name="remove">Remove</string>
+    <string name="remove_why">The button does what it did before</string>
+    <string name="power_test">Try it now</string>
+    <string name="power_test_why">The TV should turn off</string>
+    <string name="power_no">This box doesn\'t let apps put it to sleep.</string>
+    <string name="learn_none">No button received. Some buttons aren\'t passed on to apps: try another one.</string>
+    <string name="service_first">Turn on the accessibility service first.</string>
+    <string name="learn_now">Now press the button to use. Back cancels.</string>
+    <string name="learn_needed">The remote can\'t do without this button. Try another one.</string>
+    <string name="no_answer">The speaker isn\'t answering</string>
+    <string name="settings">Settings</string>
+    <string name="lower">Volume down</string>
+    <string name="mute_spoken">Mute</string>
+    <string name="raise">Volume up</string>
+    <string name="mute">Mute</string>
+    <string name="automatic">Automatic</string>
+    <string name="other_brand">Other brand</string>
+    <string name="speaker">Speaker</string>
+    <string name="looking">Looking…</string>
+    <string name="none_found">No speaker found. Check that this box is on the same network.</string>
+    <string name="choose_fixes">Choosing a speaker fixes its address. Reserve that address in your router so that it doesn\'t change.</string>
+    <string name="again">Search again</string>
+    <string name="ip">IP address</string>
+    <string name="ip_why">For a Sonos speaker. You\'ll find it in the Sonos app, under System Settings > About My System.</string>
+    <string name="ip_bad">That isn\'t a valid address. Example: 192.168.1.50</string>
+    <string name="checking">Checking…</string>
+    <string name="ip_none">No Sonos speaker answers at this address.</string>
+    <string name="position_why">Move it with the arrows, then press OK.</string>
+    <string name="log_code">QR code for the log</string>
+    <string name="log_clear">Clear the log</string>
+    <string name="done">Done</string>
+    <string name="log_offline">This box isn\'t on a network, so the code can\'t be shown.</string>
+    <string name="for_tv">for TV</string>
+    <string name="experimental">experimental</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="page_title">%s log</string>
+    <string name="page_note">Read it before you share it: it has IP addresses from your network.</string>
+    <string name="page_get">Download</string>
+    <string name="page_copy">Copy</string>
+    <string name="page_copied">Copied</string>
+    <string name="page_select">Selected: copy it by hand</string>
+    <string name="key_other">Button %s</string>
+    <string name="key_play">Play/pause</string>
+    <string name="key_favorite">Favorite</string>
+    <string name="key_input">Input</string>
+    <string name="key_red">Red</string>
+    <string name="key_green">Green</string>
+    <string name="key_yellow">Yellow</string>
+    <string name="key_blue">Blue</string>
+    <string name="guide_other">Another service</string>
+    <string name="guide_use">Turn on</string>
+    <string name="description">Shows the real volume of your soundbar, and sends it the volume keys. It also handles the buttons you choose for mute, the TV\'s power and the sound modes, and OK, the arrows and Back while the bar or its sound mode panel is on screen. Other keys are neither changed nor recorded.</string>
+    <string name="position">Position</string>
+    <string name="style">Style</string>
+    <string name="step">Volume per press</string>
+    <string name="show_mute">Show an icon when the sound is muted</string>
+    <string name="automatic_why">Finds the soundbar connected to the TV</string>
+    <string name="home">Home</string>
+    <string name="display">Display</string>
+    <string name="buttons">Buttons</string>
+    <string name="buttons_about">Volume, mute, TV power, sound</string>
+    <string name="buttons_why">Give a job to buttons that you don\'t use.</string>
+    <string name="about">About and support</string>
+    <string name="version">Version %s</string>
+    <string name="number">Number</string>
+    <string name="shown">Shown</string>
+    <string name="hidden">Hidden</string>
+    <string name="preview">Live preview</string>
+    <string name="pick">Choose</string>
+    <string name="role_mute">Mute</string>
+    <string name="role_power">Turn the TV on or off</string>
+    <string name="night_short">Night</string>
+    <string name="voice_short">Speech</string>
+    <string name="tv">TV</string>
+    <string name="mode_why">Choose a button that you don\'t use. It will only turn this sound mode on and off.</string>
+    <string name="access_on">Accessibility is on</string>
+    <string name="access_turn_on">Turn on accessibility</string>
+    <string name="access_needed">The bar can\'t show without it</string>
+    <string name="no_upnp">UPnP off</string>
+    <string name="tagline">Your soundbar\'s real volume, on your TV. Free, open source, no ads.</string>
+    <string name="help">Want to help %s?</string>
+    <string name="help_how">A star on GitHub, an idea or a bug to report: it all helps.</string>
+    <string name="log_about">If something goes wrong, get it with a QR code</string>
+    <string name="licence">License and credits</string>
+    <string name="privacy">Privacy</string>
+    <string name="licence_text">© 2026 tcsevens. MIT license: you can use, change and share this app, even in another app, as long as you keep this copyright notice and the license text that comes with the source code. It comes without any warranty.\n\nThe websocket part comes from Pochette, by the same author.\n\nSonos is a trademark of Sonos, Inc. This app isn\'t affiliated with Sonos.</string>
+    <string name="privacy_text">The app only talks to your speaker, on your home network. There\'s no account, no ads and no tracking, and the app sends nothing over the Internet.\n\nThe accessibility service draws the bar and receives the remote\'s keys. Only the volume keys and the buttons you choose are used and logged. OK, the arrows and Back are used only while the bar or its sound mode panel is on screen, and aren\'t logged.\n\nThe log stays on this box. It can be read on your network only while its QR code is on screen, and only leaves by email if you send it.</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="night">Night Sound</string>
+    <string name="voice">Speech Enhancement</string>
+    <string name="night_has">“%s” turns Night Sound on or off.</string>
+    <string name="voice_has">“%s” turns Speech Enhancement on or off.</string>
+    <string name="sonos_only">Sonos only</string>
+    <string name="unavailable">Not on this speaker</string>
+    <string name="preview_mute">Muted: the bar shows this icon</string>
+    <string name="preview_no_mute">Muted: nothing shows</string>
+    <string name="power_real">The remote\'s own power button often isn\'t detected: Android keeps it for itself. If you want a button for this, choose another one on the remote.</string>
+    <string name="power_none">No button received. If it was the power button, that\'s normal: choose another one.</string>
+    <string name="log_why">If something goes wrong, scan the code with a phone on the same network to send the log by email, copy it or download it. Nothing is sent without you.</string>
+    <string name="page_mail">Send by email</string>
+    <string name="page_mail_start">What went wrong, and when:</string>
+    <string name="page_mail_cut">Middle left out. Attach the downloaded log to send all of it.</string>
+    <string name="by_hand">Search</string>
+    <string name="by_hand_why">Pick from everything compatible on your network</string>
+    <string name="ip_what">Enter it yourself, for a Sonos speaker</string>
+    <string name="refused_why">The speaker didn\'t do it. See the log.</string>
+    <string name="ring">Voice modes</string>
+    <string name="ring_why">The small ring for Night Sound and Speech Enhancement, on a Sonos that has them. Each half is green while its mode is on.</string>
+    <string name="ring_bar">In the volume bar</string>
+    <string name="ring_bar_why">Hold OK until the ring is full</string>
+    <string name="ring_alone">Shortcut button</string>
+    <string name="ring_alone_why">When a button changes a mode</string>
+    <string name="top">Top center</string>
+    <string name="bottom">Bottom center</string>
+    <string name="at_bar">Same place as the bar</string>
+    <string name="clear">Transparency</string>
+    <string name="demo">See the demo</string>
+    <string name="demo_why">Shows it on this TV, without changing the sound</string>
+    <string name="searching">Looking for your soundbar…</string>
+    <string name="not_found">Still not found</string>
+    <string name="patience">Please wait a little: the first time, it can take about thirty seconds.</string>
+    <string name="late">Check that it\'s on, and on the same network as this box. The search goes on.</string>
+    <string name="connecting">Connecting to the speaker…</string>
+    <string name="moment">Just a moment.</string>
+    <string name="see_list">See the list</string>
+    <string name="enter_ip">Enter the IP address</string>
+    <string name="limit">Volume limit</string>
+    <string name="limit_what">A setting of the Sonos itself</string>
+    <string name="limit_off">None</string>
+    <string name="limit_why">Lowers the maximum volume, and spreads the whole bar over the volumes you really use.</string>
+    <string name="limit_row">Limit</string>
+    <string name="limit_keys">Left and right to change it</string>
+    <string name="limit_apply">Apply to the Sonos</string>
+    <string name="limit_remove">Remove the limit</string>
+    <string name="limit_ok">Done</string>
+    <string name="limit_same">Same sound, a fairer bar</string>
+    <string name="limit_without">Without a limit</string>
+    <string name="limit_with">With the limit</string>
+    <string name="limit_loud">100 is as loud as it can get</string>
+    <string name="limit_top">100 will be the former %1$d</string>
+    <string name="limit_none">No limit</string>
+    <string name="limit_none_now">There\'s no limit on the Sonos.</string>
+    <string name="limit_kept">Saved in Sonos. You can change it in the Sonos app or right here, and it applies at all times.</string>
+    <string name="limit_all">For everything the Sonos plays: TV, music and alarms. The sound stays the same when you apply it, only the number changes.</string>
+    <string name="limit_lower">It\'s louder than this right now: applying the limit will turn the sound down.</string>
+    <string name="check">Check and save</string>
+    <string name="language">Language · Langue</string>
+    <string name="night_name">Night Sound</string>
+    <string name="voice_name">Speech Enhancement</string>
+    <string name="refused_short">Refused</string>
+    <string name="hold_ok">Hold OK</string>
+    <string name="hold_ok_why">Opens the modes while the bar is shown</string>
+    <string name="exclusive">Only on Sonos home theater speakers</string>
+    <string name="service_wait">No speaker connected</string>
+    <string-array name="languages"><item>Automatic</item><item>Français</item><item>English</item></string-array>
+    <string-array name="styles">
+        <item>Pill</item>
+        <item>Column</item>
+        <item>Dial</item>
+        <item>Pink line</item>
+        <item>White line</item>
+        <item>Slider</item>
+        <item>Plus and minus</item>
+        <item>Moving number</item>
+        <item>Edge</item>
+    </string-array>
+    <string-array name="places">
+        <item>Top left</item>
+        <item>Top center</item>
+        <item>Top right</item>
+        <item>Middle left</item>
+        <item>Center</item>
+        <item>Middle right</item>
+        <item>Bottom left</item>
+        <item>Bottom center</item>
+        <item>Bottom right</item>
+    </string-array>
+    <string name="access_path">Or: TV settings &gt; System &gt; Accessibility</string>
+    <string name="guide_ask">Turn on %s?</string>
+</resources>

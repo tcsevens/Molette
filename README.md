@@ -1,0 +1,111 @@
+<img src="icon_512.png" width="112" align="right" alt="Molette icon">
+
+# Molette: your soundbar's real volume, on your TV
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/tcsevens)
+
+Many TVs only show a "+" or a "−" when the sound goes through HDMI ARC, and a TV box's own bar often stays stuck at maximum. Molette asks the soundbar itself and shows the real level, from 0 to 100, over whatever you're watching.
+
+It's made for Sonos soundbars and Android TV / Google TV boxes. No account, no cloud, no ads.
+
+![The volume bar over a film](docs/bar.png)
+
+## Features
+
+- **The real volume**, even when it's changed by another remote or the Sonos app.
+- **Nine bar styles**, with or without the number, in nine places on the screen.
+- **Night Sound and Speech Enhancement** over a film: hold OK while the bar is on screen, then use left, right and OK. A small ring shows which ones are on.
+- **Volume limit**: lowers the Sonos's maximum and spreads the whole bar over the volumes you really use. It's saved in the Sonos, applies to everything it plays, and stays if you uninstall the app.
+- **Remote buttons**: give mute, sleep or a sound mode to a button you don't use. If your box passes volume keys on to apps, Molette also sends them to the soundbar, 1 to 10 steps per press.
+- **English and French.**
+
+| | |
+|---|---|
+| ![Night Sound and Speech Enhancement over a film](docs/panel.png) | ![Home screen](docs/home.png) |
+| ![Bar styles](docs/styles.png) | ![Volume limit](docs/limit.png) |
+
+## How it works
+
+```
+Remote ──▶ TV or box ──▶ Sonos soundbar
+                              │  "volume is now 34"
+                              ▼
+                     Molette, on the box ──▶ bar over the film
+```
+
+1. **Finding the soundbar.** Molette looks for a Sonos on your home network (SSDP and mDNS). You can also pick it from a list or type its IP address.
+2. **Listening.** It subscribes to the soundbar's volume announcements, so the bar appears however the volume was changed. Nothing leaves your network.
+3. **Drawing.** An Android accessibility service draws the bar over other apps. The same service can receive the remote's keys.
+4. **Talking back.** Volume, mute, sound modes and the volume limit are sent straight to the soundbar.
+
+Molette speaks UPnP first. If UPnP is turned off in the Sonos app, it switches to Sonos's local websocket by itself.
+
+## Compatibility
+
+Android 8 or later is needed.
+
+| Speaker | Status |
+|---|---|
+| Sonos Beam (Gen 2) | Tried, on a Xiaomi TV Box S (3rd Gen) with Android 14 |
+| Other Sonos connected to a TV: Arc, Ray, Playbar, Playbase, Amp… | Should work: same protocol, not tried yet |
+| Other brands with UPnP `RenderingControl` | Experimental, never tried on a real device. Pick it in **Speaker > Search** |
+
+Good to know:
+
+- **Volume keys.** On some setups the remote talks straight to the TV, and its volume keys never reach the box. The bar still shows the right volume, but "Volume per press" has no effect on the remote.
+- **Without UPnP.** Connecting and showing the volume were tried on a real Beam. Changing the volume limit this way was only tried on a simulated speaker.
+- **Sound modes** are only on Sonos home theater speakers. On others they're grayed out.
+- **Power button.** Android never passes the real one on to apps. Another button can put the box to sleep (Android 9 or later), which turns the TV off if HDMI-CEC is set up for it.
+- **Holding OK.** A short press on OK still goes to the app you're watching. Before Android 13, that app also gets the long one.
+
+## Install
+
+1. Download the APK from [Releases](https://github.com/tcsevens/Molette/releases).
+2. Turn on ADB debugging on the box, then:
+
+```bash
+adb connect BOX_ADDRESS:5555
+adb install -r molette-1.0.apk
+```
+
+3. Open **Molette**. It shows how to turn on its accessibility service, then opens the right settings.
+
+If Android refuses to turn the service on:
+
+```bash
+adb shell appops set io.github.tcsevens.molette ACCESS_RESTRICTED_SETTINGS allow
+```
+
+## Privacy
+
+- The accessibility service draws the bar and receives keys. It can't read what's on the screen.
+- Only the volume keys and the buttons you choose are used and logged. OK, the arrows and Back are used only while the bar or its sound mode panel is on screen, and aren't logged.
+- Nothing is sent over the Internet.
+- The log contains local IP addresses. It can be read on your network only while its QR code is on screen, and it's only emailed if you send it yourself.
+
+## Something wrong?
+
+Open **About and support > Log**, scan the QR code with your phone, then [open an issue](https://github.com/tcsevens/Molette/issues) or send the log by email from that page. An issue is public: remove anything you'd rather keep to yourself.
+
+## Build
+
+Plain Java, no Gradle, no dependencies. On Ubuntu:
+
+```bash
+sudo apt install default-jdk aapt apksigner zipalign dalvik-exchange libandroid-23-java
+./build.sh
+```
+
+The tests run before the build. The first run makes `signing.jks`, your signing key: keep it, and don't publish it. An APK signed with another key can't update the one from Releases.
+
+Everything that talks to the speaker is in `Speaker.java`, and in `Local.java` for the websocket. That's where to add a brand.
+
+## Support
+
+Molette is free. If it's useful to you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/tcsevens). A star, an idea or a bug report helps too.
+
+## License
+
+[MIT](LICENSE): use it in anything you like, as long as you keep the copyright notice and the license text. If you reuse it, I'd love to hear about it, and a link back would be appreciated. That's a request, not a condition.
+
+An independent project, not affiliated with or endorsed by Sonos. Sonos is a trademark of Sonos, Inc.

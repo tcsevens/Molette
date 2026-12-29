@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Molette</string>
+    <string name="log">Journal</string>
+    <string name="access">Accessibilité</string>
+    <string name="access_why">%s a besoin du service d\'accessibilité pour afficher la barre par-dessus tes apps et recevoir les touches de volume. Active-le comme ceci :</string>
+    <string name="access_stuck">%s est activé, mais ne tourne pas. Désactive-le, puis réactive-le.</string>
+    <string name="access_go">OK, ouvrir les réglages</string>
+    <string name="back">Retour</string>
+    <string name="later">Plus tard</string>
+    <string name="power_has">« %s » allume ou éteint la TV.</string>
+    <string name="mute_has">« %s » coupe et remet le son.</string>
+    <string name="power_why">Choisis un bouton qui ne te sert pas. Il met la box en veille, et la box éteint la TV par HDMI-CEC. Réveiller la box rallume la TV.</string>
+    <string name="mute_why">Choisis un bouton de ta télécommande qui ne te sert pas. Il ne fera plus que couper et remettre le son.</string>
+    <string name="choose">Choisir un bouton</string>
+    <string name="choose_other">Choisir un autre bouton</string>
+    <string name="remove">Retirer</string>
+    <string name="remove_why">Le bouton retrouve sa fonction d\'origine</string>
+    <string name="power_test">Essayer maintenant</string>
+    <string name="power_test_why">La TV doit s\'éteindre</string>
+    <string name="power_no">Cette box ne laisse pas les apps la mettre en veille.</string>
+    <string name="learn_none">Aucun bouton reçu. Certains boutons ne sont pas transmis aux apps : essaies-en un autre.</string>
+    <string name="service_first">Active d\'abord le service.</string>
+    <string name="learn_now">Appuie maintenant sur le bouton à utiliser. Retour pour annuler.</string>
+    <string name="learn_needed">Ce bouton est indispensable à la télécommande. Essaies-en un autre.</string>
+    <string name="no_answer">L\'enceinte ne répond pas</string>
+    <string name="settings">Réglages</string>
+    <string name="lower">Baisser le volume</string>
+    <string name="mute_spoken">Couper le son</string>
+    <string name="raise">Monter le volume</string>
+    <string name="mute">Muet</string>
+    <string name="automatic">Automatique</string>
+    <string name="other_brand">Autre marque</string>
+    <string name="speaker">Enceinte</string>
+    <string name="looking">Recherche en cours…</string>
+    <string name="none_found">Aucune enceinte trouvée. Vérifie que la box est sur le même réseau.</string>
+    <string name="choose_fixes">Choisir une enceinte fixe son adresse. Réserve cette adresse dans ta box internet pour qu\'elle ne change pas.</string>
+    <string name="again">Rechercher à nouveau</string>
+    <string name="ip">Adresse IP</string>
+    <string name="ip_why">Pour une enceinte Sonos. Tu la trouves dans l\'app Sonos : Réglages système > À propos de mon système.</string>
+    <string name="ip_bad">Ce n\'est pas une adresse valide. Exemple : 192.168.1.50</string>
+    <string name="checking">Vérification…</string>
+    <string name="ip_none">Aucune enceinte Sonos ne répond à cette adresse.</string>
+    <string name="position_why">Déplace-la avec les flèches, puis appuie sur OK.</string>
+    <string name="log_code">Code QR du journal</string>
+    <string name="log_clear">Effacer le journal</string>
+    <string name="done">Terminé</string>
+    <string name="log_offline">La box n\'est pas connectée au réseau : impossible d\'afficher le code.</string>
+    <string name="for_tv">pour TV</string>
+    <string name="experimental">expérimental</string>
+    <string name="yes">Oui</string>
+    <string name="no">Non</string>
+    <string name="page_title">Journal %s</string>
+    <string name="page_note">Relis-le avant de le partager : il contient des adresses IP de ton réseau.</string>
+    <string name="page_get">Télécharger</string>
+    <string name="page_copy">Copier</string>
+    <string name="page_copied">Copié</string>
+    <string name="page_select">Sélectionné : copie-le à la main</string>
+    <string name="key_other">Touche %s</string>
+    <string name="key_play">Lecture/pause</string>
+    <string name="key_favorite">Favori</string>
+    <string name="key_input">Source</string>
+    <string name="key_red">Rouge</string>
+    <string name="key_green">Verte</string>
+    <string name="key_yellow">Jaune</string>
+    <string name="key_blue">Bleue</string>
+    <string name="guide_other">Autre service</string>
+    <string name="guide_use">Activer</string>
+    <string name="description">Affiche le volume réel de la barre de son et lui transmet les touches de volume. Gère aussi les boutons choisis pour couper le son, allumer ou éteindre la TV et changer les modes son, ainsi que OK, les flèches et Retour quand la barre ou son panneau des modes son est à l\'écran. Les autres touches ne sont ni modifiées ni enregistrées.</string>
+    <string name="position">Position</string>
+    <string name="style">Style</string>
+    <string name="step">Volume par appui</string>
+    <string name="show_mute">Afficher une icône quand le son est muet</string>
+    <string name="automatic_why">Trouve la barre de son reliée à la TV</string>
+    <string name="home">Accueil</string>
+    <string name="display">Affichage</string>
+    <string name="buttons">Boutons</string>
+    <string name="buttons_about">Volume, muet, marche/arrêt TV, son</string>
+    <string name="buttons_why">Donne un rôle aux boutons qui ne te servent pas.</string>
+    <string name="about">À propos et soutien</string>
+    <string name="version">Version %s</string>
+    <string name="number">Chiffre</string>
+    <string name="shown">Affiché</string>
+    <string name="hidden">Masqué</string>
+    <string name="preview">Aperçu en direct</string>
+    <string name="pick">Choisir</string>
+    <string name="role_mute">Couper le son</string>
+    <string name="role_power">Allumer ou éteindre la TV</string>
+    <string name="night_short">Nuit</string>
+    <string name="voice_short">Voix</string>
+    <string name="tv">TV</string>
+    <string name="mode_why">Choisis un bouton qui ne te sert pas. Il ne fera plus qu\'activer et désactiver ce mode son.</string>
+    <string name="access_on">Accessibilité active</string>
+    <string name="access_turn_on">Activer l\'accessibilité</string>
+    <string name="access_needed">Sans elle, la barre ne s\'affiche pas</string>
+    <string name="no_upnp">UPnP désactivé</string>
+    <string name="tagline">Le vrai volume de ta barre de son, sur ta TV. Gratuite, libre, sans pub.</string>
+    <string name="help">Envie d\'aider %s ?</string>
+    <string name="help_how">Une étoile sur GitHub, une idée ou un bug à signaler : tout aide.</string>
+    <string name="log_about">En cas de bug, à récupérer avec un code QR</string>
+    <string name="licence">Licence et crédits</string>
+    <string name="privacy">Vie privée</string>
+    <string name="licence_text">© 2026 tcsevens. Licence MIT : tu peux utiliser, modifier et partager cette app, même dans une autre app, à condition de garder cette mention de copyright et le texte de la licence fourni avec le code source. Elle est fournie sans aucune garantie.\n\nLa partie websocket vient de Pochette, du même auteur.\n\nSonos est une marque de Sonos, Inc. Cette app n\'est pas affiliée à Sonos.</string>
+    <string name="privacy_text">L\'app parle seulement à ton enceinte, sur ton réseau local. Pas de compte, pas de pub, pas de suivi, et l\'app n\'envoie rien sur Internet.\n\nLe service d\'accessibilité dessine la barre et reçoit les touches de la télécommande. Seules les touches de volume et les boutons choisis sont utilisés et notés. OK, les flèches et Retour ne servent que quand la barre ou son panneau des modes son est à l\'écran, et ne sont pas notés.\n\nLe journal reste sur cette box. Il n\'est lisible sur ton réseau que pendant que son code QR est affiché, et ne part par mail que si tu l\'envoies.</string>
+    <string name="on">Activé</string>
+    <string name="off">Désactivé</string>
+    <string name="night">Mode son nocturne</string>
+    <string name="voice">Mode amélioration vocale</string>
+    <string name="night_has">« %s » active ou désactive le mode son nocturne.</string>
+    <string name="voice_has">« %s » active ou désactive le mode amélioration vocale.</string>
+    <string name="sonos_only">Exclusif à Sonos</string>
+    <string name="unavailable">Pas sur cette enceinte</string>
+    <string name="preview_mute">Son muet : la barre affiche cette icône</string>
+    <string name="preview_no_mute">Son muet : rien ne s\'affiche</string>
+    <string name="power_real">Le bouton allumer/éteindre de la télécommande n\'est pas forcément détecté : Android le garde souvent pour lui. Si tu tiens à avoir une touche pour ça, choisis-en une autre sur la télécommande.</string>
+    <string name="power_none">Aucun bouton reçu. Si c\'était le bouton allumer/éteindre, c\'est normal : choisis-en un autre.</string>
+    <string name="log_why">En cas de bug, scanne le code avec un téléphone sur le même réseau : tu pourras envoyer le journal par mail, le copier ou le télécharger. Rien ne part sans toi.</string>
+    <string name="page_mail">Envoyer par mail</string>
+    <string name="page_mail_start">Ce qui ne va pas, et quand :</string>
+    <string name="page_mail_cut">Milieu retiré. Joins le journal téléchargé pour tout envoyer.</string>
+    <string name="by_hand">Recherche manuelle</string>
+    <string name="by_hand_why">Choisis parmi tout ce qui est compatible sur ton réseau</string>
+    <string name="ip_what">À saisir toi-même, pour une enceinte Sonos</string>
+    <string name="refused_why">L\'enceinte ne l\'a pas fait. Voir le journal.</string>
+    <string name="ring">Modes vocaux</string>
+    <string name="ring_why">Le petit rond des modes son nocturne et amélioration vocale, sur une Sonos qui les a. Chaque moitié est verte quand son mode est actif.</string>
+    <string name="ring_bar">Dans la barre de volume</string>
+    <string name="ring_bar_why">Maintiens OK jusqu\'à ce que le rond soit plein</string>
+    <string name="ring_alone">Bouton raccourci</string>
+    <string name="ring_alone_why">Quand un bouton change un mode</string>
+    <string name="top">En haut au centre</string>
+    <string name="bottom">En bas au centre</string>
+    <string name="at_bar">Même position que la barre</string>
+    <string name="clear">Transparence</string>
+    <string name="demo">Voir la démo</string>
+    <string name="demo_why">L\'affiche sur cette TV, sans changer le son</string>
+    <string name="searching">Recherche de ta barre de son…</string>
+    <string name="not_found">Toujours pas trouvée</string>
+    <string name="patience">Un peu de patience : la première fois, ça peut prendre une trentaine de secondes.</string>
+    <string name="late">Vérifie qu\'elle est allumée, et sur le même réseau que la box. La recherche continue.</string>
+    <string name="connecting">Connexion à l\'enceinte…</string>
+    <string name="moment">Un petit instant.</string>
+    <string name="see_list">Voir la liste</string>
+    <string name="enter_ip">Entrer l\'adresse IP</string>
+    <string name="limit">Limite de volume</string>
+    <string name="limit_what">Un réglage de la Sonos</string>
+    <string name="limit_off">Aucune</string>
+    <string name="limit_why">Baisse le volume maximum, et étale toute la barre sur les volumes que tu utilises vraiment.</string>
+    <string name="limit_row">Limite</string>
+    <string name="limit_keys">Gauche et droite pour changer</string>
+    <string name="limit_apply">Appliquer à la Sonos</string>
+    <string name="limit_remove">Retirer la limite</string>
+    <string name="limit_ok">Fait</string>
+    <string name="limit_same">Le même son, une barre plus juste</string>
+    <string name="limit_without">Sans limite</string>
+    <string name="limit_with">Avec la limite</string>
+    <string name="limit_loud">100 est le plus fort possible</string>
+    <string name="limit_top">100 sera l\'ancien %1$d</string>
+    <string name="limit_none">Pas de limite</string>
+    <string name="limit_none_now">Aucune limite sur la Sonos.</string>
+    <string name="limit_kept">Enregistré dans Sonos. Le paramétrage peut se modifier dans l\'application Sonos ou ici même, il s\'applique en tout temps.</string>
+    <string name="limit_all">Vaut pour tout ce que joue la Sonos : TV, musique et alarmes. Le son reste le même quand tu appliques, seul le chiffre change.</string>
+    <string name="limit_lower">Le son est plus fort que ça en ce moment : appliquer la limite le baissera.</string>
+    <string name="check">Vérifier et enregistrer</string>
+    <string name="language">Langue · Language</string>
+    <string name="night_name">Son nocturne</string>
+    <string name="voice_name">Amélioration vocale</string>
+    <string name="refused_short">Refusé</string>
+    <string name="hold_ok">Maintenir OK</string>
+    <string name="hold_ok_why">Ouvre les modes quand la barre est affichée</string>
+    <string name="exclusive">Exclusif aux Home Cinema Sonos</string>
+    <string name="service_wait">Aucune enceinte connectée</string>
+    <string-array name="languages"><item>Automatique</item><item>Français</item><item>English</item></string-array>
+    <string-array name="styles">
+        <item>Pilule</item>
+        <item>Colonne</item>
+        <item>Cadran</item>
+        <item>Ligne rose</item>
+        <item>Ligne blanche</item>
+        <item>Curseur</item>
+        <item>Plus et moins</item>
+        <item>Chiffre qui suit</item>
+        <item>Liseré</item>
+    </string-array>
+    <string-array name="places">
+        <item>En haut à gauche</item>
+        <item>En haut au centre</item>
+        <item>En haut à droite</item>
+        <item>Au milieu à gauche</item>
+        <item>Au centre</item>
+        <item>Au milieu à droite</item>
+        <item>En bas à gauche</item>
+        <item>En bas au centre</item>
+        <item>En bas à droite</item>
+    </string-array>
+    <string name="access_path">Ou bien : réglages de la TV &gt; Système &gt; Accessibilité</string>
+    <string name="guide_ask">Activer %s ?</string>
+</resources>
