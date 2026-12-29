@@ -115,9 +115,7 @@ Molette is free. If it's useful to you, you can [buy me a coffee on Ko-fi](https
 
 ## Credits
 
-- The idea came from [Look Hear](https://github.com/Fofer/look-hear) by Fofer, which shows the volume on the TV itself, with many more themes and animations.
-- The code that talks to the Sonos comes from [Pochette](https://github.com/tcsevens/Pochette), my other app.
-- The QR code method is the one of [Project Nayuki's generator](https://www.nayuki.io/page/qr-code-generator-library) (MIT).
+Inspired by [Look Hear](https://github.com/Fofer/look-hear). Built on code from [Pochette](https://github.com/tcsevens/Pochette), my other app. QR codes use [Project Nayuki's method](https://www.nayuki.io/page/qr-code-generator-library) (MIT).
 
 ## License
 
