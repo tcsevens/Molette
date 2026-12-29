@@ -160,6 +160,7 @@
     <string name="limit_none_now">There\'s no limit on the Sonos.</string>
     <string name="limit_kept">Saved in Sonos. You can change it in the Sonos app or right here, and it applies at all times.</string>
     <string name="limit_all">For everything the Sonos plays: TV, music and alarms. The sound stays the same when you apply it, only the number changes.</string>
+    <string name="limit_upnp">Needs UPnP: turn it on in the Sonos app</string>
     <string name="limit_lower">It\'s louder than this right now: applying the limit will turn the sound down.</string>
     <string name="check">Check and save</string>
     <string name="language">Language · Langue</string>

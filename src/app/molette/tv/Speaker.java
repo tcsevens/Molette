@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package io.github.tcsevens.molette;
+package app.molette.tv;
 
 import java.io.Closeable;
 import java.io.IOException;
@@ -101,6 +101,18 @@ final class Speaker {
                 Journal.add("UPnP doesn't answer (" + still + "), using the local API");
                 return other;
             }
+        }
+    }
+
+    /** This speaker with UPnP, if it has been turned on since, or null. */
+    Speaker again() {
+        try {
+            Speaker s = openUpnp(address);
+            s.raw();
+            s.input = input;
+            return s;
+        } catch (IOException still) {
+            return null;
         }
     }
 
@@ -327,7 +339,7 @@ final class Speaker {
         throw new Local.Refused(answers.toString());
     }
 
-    /** Sonos: how loud 100 is, as a percentage of the most it can do. 100 without a limit, or -1 if it can't be set. */
+    /** Sonos: how loud 100 is, as a percentage of the most it can do. 100 without a limit, or -1 if it has none. */
     int limit() {
         if (!sonos) return -1;
         try {
@@ -348,15 +360,15 @@ final class Speaker {
         return volume <= 0 ? 0 : Math.max(1, Math.min(100, Math.round(volume * limit / (float) next)));
     }
 
-    /** Sets the limit, and moves the volume so that it sounds the same, never louder in between. Returns the new volume. */
+    /** Sets the limit, which only UPnP can, and moves the volume so that it sounds the same, never louder in between. Returns the new volume. */
     int limit(int next) throws IOException {
+        if (player != null) throw new Local.Refused("the local API may only read it");
         int now = limit(), volume = raw();
         if (now < 0) throw new Local.Refused("no volume limit");
         int to = same(volume, now, next);
         if (next > now) volume(to);
         try {
-            if (player != null) local("settings", "setPlayerSettings", "{\"volumeScalingFactor\":" + next / 100.0 + "}");
-            else rendering("SetEQ", "<EQType>" + LIMIT + "</EQType><DesiredValue>" + next + "</DesiredValue>");
+            rendering("SetEQ", "<EQType>" + LIMIT + "</EQType><DesiredValue>" + next + "</DesiredValue>");
             for (int tries = 0; limit() != next; tries++) {
                 if (tries == 2) throw new IOException("accepted, but didn't change");
                 pause();

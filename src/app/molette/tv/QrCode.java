@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package io.github.tcsevens.molette;
+package app.molette.tv;
 
 /**
  * Minimal QR code encoder (byte mode, error correction level L, versions 1 to 10), so the app can show a

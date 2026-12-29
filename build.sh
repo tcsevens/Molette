@@ -4,12 +4,12 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 ANDROID_JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
-SRC=src/io/github/tcsevens/molette
+SRC=src/app/molette/tv
 B=build; rm -rf $B; mkdir -p $B/gen $B/classes $B/test $B/dex
 
 # What talks to the speaker doesn't need Android, so it's tested here first.
 javac -nowarn -encoding UTF-8 -d $B/test $SRC/{Speaker,Upnp,Discovery,Local,Journal,LogServer,QrCode}.java test/*.java
-java -cp $B/test io.github.tcsevens.molette.CoreTest
+java -cp $B/test app.molette.tv.CoreTest
 
 aapt package -f -m -J $B/gen -M AndroidManifest.xml -S res -I "$ANDROID_JAR" -F $B/unsigned.apk
 javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$ANDROID_JAR" \

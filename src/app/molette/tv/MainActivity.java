@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package io.github.tcsevens.molette;
+package app.molette.tv;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
@@ -50,7 +50,7 @@ public final class MainActivity extends Activity {
     private LimitView scales;
     private TextView limitValue, limitDone;
     private View limitApply, limitRemove;
-    private int limit;
+    private int limit, limitWas;
     private final View[] chips = new View[2];
     private FrameLayout side; // beside the list: any page's picture
     private View picture;
@@ -183,6 +183,12 @@ public final class MainActivity extends Activity {
         state.setVisibility(seeking ? View.VISIBLE : View.GONE);
         if (seeking) state.setText(getString(late ? R.string.late : fixed ? R.string.moment : R.string.patience));
         if (page == LIMIT) updateLimit();
+        if (page == SPEAKER && limitWas != limitRow()) {
+            View had = getWindow().getDecorView().findFocus();
+            int at = list.indexOfChild(list.getFocusedChild()) - 1;
+            speaker();
+            if (at >= 0) focus(at); else if (had != null) had.requestFocus();
+        }
         for (int i = 0; i < 2; i++) {
             boolean has = connected && s.modes[i] >= 0;
             if (connected != chips[i].isEnabled()) able(chips[i], connected);
@@ -520,10 +526,18 @@ public final class MainActivity extends Activity {
         link(getString(R.string.by_hand), getString(R.string.by_hand_why), !fixed.isEmpty() && picked() ? name + "✓" : "", SEARCH);
         link(getString(R.string.ip), getString(R.string.ip_what), !fixed.isEmpty() && !picked() ? fixed + "  ✓" : "", ADDRESS);
         int now = s == null ? -1 : s.limit;
-        View more = now < 0 ? locked(getString(R.string.limit), getString(R.string.limit_what), now(s) == null ? R.string.service_wait : now(s).sonos ? R.string.unavailable : R.string.sonos_only)
+        limitWas = limitRow();
+        View more = now > 0 && now(s) != null && now(s).withoutUpnp() ? locked(getString(R.string.limit), now == 100 ? getString(R.string.limit_off) : now + " %", R.string.limit_upnp)
+                : now < 0 ? locked(getString(R.string.limit), getString(R.string.limit_what), now(s) == null ? R.string.service_wait : now(s).sonos ? R.string.unavailable : R.string.sonos_only)
                 : link(getString(R.string.limit), getString(R.string.limit_what), now == 100 ? getString(R.string.limit_off) : now + " %", LIMIT);
         ((LinearLayout.LayoutParams) more.getLayoutParams()).topMargin = dp(18);
         focus(fixed.isEmpty() ? 0 : picked() ? 1 : 2);
+    }
+
+    /** What the row of the limit depends on. */
+    private static int limitRow() {
+        VolumeService s = VolumeService.running;
+        return now(s) == null ? -2 : now(s).withoutUpnp() ? 1000 + s.limit : s.limit;
     }
 
     private static Speaker now(VolumeService s) { return s == null ? null : s.speaker(); }
@@ -571,7 +585,7 @@ public final class MainActivity extends Activity {
 
     private void updateLimit() {
         VolumeService s = VolumeService.running;
-        boolean can = s != null && s.speaker() != null && s.limit > 0, done = can && !s.limiting && s.limit == limit;
+        boolean noUpnp = now(s) != null && now(s).withoutUpnp(), can = now(s) != null && !noUpnp && s.limit > 0, done = can && !s.limiting && s.limit == limit;
         int now = can ? s.limit : 100, volume = can ? Math.max(0, s.volume) : 0;
         scales.set(Speaker.same(volume, now, 100), Speaker.same(volume, now, limit), limit);
         limitValue.setText("‹  " + limit + " %  ›");
@@ -581,7 +595,7 @@ public final class MainActivity extends Activity {
         boolean off = can && (now < 100 || limitRemove.isFocused());
         if (limitRemove.isEnabled() != off) able(limitRemove, off);
         boolean refused = can && s.limitRefused, lower = volume * now > limit * 100;
-        limitDone.setText(getString(!can ? R.string.no_answer : refused ? R.string.refused_why : done ? limit == 100 ? R.string.limit_none_now : R.string.limit_kept : lower ? R.string.limit_lower : R.string.limit_all));
+        limitDone.setText(getString(noUpnp ? R.string.limit_upnp : !can ? R.string.no_answer : refused ? R.string.refused_why : done ? limit == 100 ? R.string.limit_none_now : R.string.limit_kept : lower ? R.string.limit_lower : R.string.limit_all));
         limitDone.setTextColor(!can || refused || lower && !done ? Look.WARM : done ? Look.GOOD : Look.SOFT);
     }
 
@@ -1029,7 +1043,12 @@ public final class MainActivity extends Activity {
 
     /** A gray row for what this speaker can't do: it leads nowhere, and pressing it only says why. */
     private View locked(String name, String about, final int why) {
-        View row = row(name, about, null, new Runnable() { @Override public void run() { notice(why); } });
+        View row = row(name, about, null, new Runnable() {
+            @Override public void run() {
+                notice(why);
+                if (why == R.string.limit_upnp && VolumeService.running != null) VolumeService.running.reconnect(); // it may be on again
+            }
+        });
         row.setAlpha(0.4f);
         return row;
     }

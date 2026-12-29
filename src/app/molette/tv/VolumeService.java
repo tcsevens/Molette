@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package io.github.tcsevens.molette;
+package app.molette.tv;
 
 import android.accessibilityservice.AccessibilityService;
 import android.content.BroadcastReceiver;
@@ -199,6 +199,13 @@ public final class VolumeService extends AccessibilityService implements Speaker
             if (now == null || !saved.isEmpty() && !saved.equals(now.address)) {
                 now = saved.isEmpty() ? Speaker.find() : Speaker.open(saved);
                 if (now == null) throw new IOException(NONE);
+            }
+            if (now == speaker && now.withoutUpnp()) {
+                Speaker better = now.again();
+                if (better != null) {
+                    now.close();
+                    now = better;
+                }
             }
             final boolean other = speaker != now;
             final int volumeNow = now.volume();

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package io.github.tcsevens.molette;
+package app.molette.tv;
 
 import com.sun.net.httpserver.*;
 import java.io.*;
@@ -202,13 +202,13 @@ public class CoreTest {
         check(l.mode(Speaker.NIGHT) == 0, "local sound modes found");
         l.mode(Speaker.NIGHT, true); check(beam.night && !beam.voice && l.mode(Speaker.NIGHT) == 1, "local night sound");
         l.mode(Speaker.VOICE, true); check(beam.voice, "local speech enhancement");
-        beam.volume = 4; beam.loudest = 0; check(l.limit() == 100 && l.limit(5) == 80 && beam.limit == 5 && beam.volume == 80 && beam.loudest == 400, "local volume limit: 4 becomes 80, never louder");
-        check(l.limit() == 5 && l.limit(25) == 16 && beam.limit == 25 && beam.loudest == 400, "a higher one turns down first");
-        beam.noLimit = true; try { l.limit(100); check(false, "refused"); } catch (Local.Refused e) { check(beam.volume == 16 && beam.limit == 25 && e.getMessage().contains("NO_PERMISSION"), "refused locally: the volume is put back"); }
-        beam.noLimit = false; check(l.limit(100) == 4 && beam.limit == 100, "and removed"); beam.volume = 40;
+        beam.limit = 20; check(l.limit() == 20, "local volume limit read");
+        try { l.limit(50); check(false, "refused"); } catch (Local.Refused e) { check(beam.volume == 40 && beam.limit == 20, "but not set, and the volume isn't touched"); }
+        beam.limit = 100; check(l.again() == null, "UPnP still off");
         check(beam.opened == 1, "one connection for all of them");
         for (Socket c : beam.sockets) c.close();
         check(l.volume() == 40, "opens it again after it was closed");
+        arc.off = false; { Speaker u = l.again(); check(u != null && !u.withoutUpnp() && u.volume() == arc.volume, "UPnP on again: noticed"); } arc.off = true;
         beam.plain = true; check(l.mode(Speaker.NIGHT) == -1 && l.volume() == 40, "refused modes don't break the rest"); beam.plain = false;
         got.clear(); ev.subscribe(l);
         beam.waitForSubscriptions(); beam.say("[{\"type\":\"playerVolume\"},{\"_objectType\":\"playerVolume\",\"volume\":55,\"muted\":true,\"fixed\":false}]");

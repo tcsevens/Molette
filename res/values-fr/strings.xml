@@ -160,6 +160,7 @@
     <string name="limit_none_now">Aucune limite sur la Sonos.</string>
     <string name="limit_kept">Enregistré dans Sonos. Le paramétrage peut se modifier dans l\'application Sonos ou ici même, il s\'applique en tout temps.</string>
     <string name="limit_all">Vaut pour tout ce que joue la Sonos : TV, musique et alarmes. Le son reste le même quand tu appliques, seul le chiffre change.</string>
+    <string name="limit_upnp">Nécessite l\'UPnP : active-le dans l\'app Sonos</string>
     <string name="limit_lower">Le son est plus fort que ça en ce moment : appliquer la limite le baissera.</string>
     <string name="check">Vérifier et enregistrer</string>
     <string name="language">Langue · Language</string>

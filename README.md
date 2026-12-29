@@ -15,7 +15,7 @@ It's made for Sonos soundbars and Android TV / Google TV boxes. No account, no c
 - **The real volume**, even when it's changed by another remote or the Sonos app.
 - **Nine bar styles**, with or without the number, in nine places on the screen.
 - **Night Sound and Speech Enhancement** over a film: hold OK while the bar is on screen, then use left, right and OK. A small ring shows which ones are on.
-- **Volume limit**: lowers the Sonos's maximum and spreads the whole bar over the volumes you really use. It's saved in the Sonos, applies to everything it plays, and stays if you uninstall the app.
+- **Volume limit**: lowers the Sonos's maximum and spreads the whole bar over the volumes you really use. It's saved in the Sonos, applies to everything it plays, and stays if you uninstall the app. Setting it needs UPnP, which is on by default in the Sonos app.
 - **Remote buttons**: give mute, sleep or a sound mode to a button you don't use. If your box passes volume keys on to apps, Molette also sends them to the soundbar, 1 to 10 steps per press.
 - **English and French.**
 
@@ -38,7 +38,7 @@ Remote ──▶ TV or box ──▶ Sonos soundbar
 3. **Drawing.** An Android accessibility service draws the bar over other apps. The same service can receive the remote's keys.
 4. **Talking back.** Volume, mute, sound modes and the volume limit are sent straight to the soundbar.
 
-Molette speaks UPnP first. If UPnP is turned off in the Sonos app, it switches to Sonos's local websocket by itself.
+Molette speaks UPnP first. If UPnP is turned off in the Sonos app, it switches to Sonos's local websocket by itself, for everything but setting the volume limit.
 
 ## Compatibility
 
@@ -53,7 +53,7 @@ Android 8 or later is needed.
 Good to know:
 
 - **Volume keys.** On some setups the remote talks straight to the TV, and its volume keys never reach the box. The bar still shows the right volume, but "Volume per press" has no effect on the remote.
-- **Without UPnP.** The volume, mute and sound modes work on a Beam with UPnP turned off. Setting the volume limit doesn't: the Sonos refuses it. Turn UPnP on in the Sonos app to set it. It stays when you turn UPnP off again.
+- **Without UPnP.** The volume, mute and sound modes work on a Beam with UPnP turned off. The volume limit is shown but grayed out, as the Sonos only lets UPnP change it. Turn UPnP on in the Sonos app to set it: it stays when you turn UPnP off again.
 - **Sound modes** are only on Sonos home theater speakers. On others they're grayed out.
 - **Power button.** Android never passes the real one on to apps. Another button can put the box to sleep (Android 9 or later), which turns the TV off if HDMI-CEC is set up for it.
 - **Holding OK.** A short press on OK still goes to the app you're watching. Before Android 13, that app also gets the long one.
@@ -71,6 +71,8 @@ Good to know:
 
 To update, install the new APK over the old one. Your settings stay.
 
+Coming from 1.0.1 or earlier: uninstall the old Molette first. The app has a new package name, `app.molette.tv`, so Android sees it as another app, and two of them would show two bars.
+
 <details>
 <summary>Android refuses to turn the accessibility service on ("Restricted setting")</summary>
 
@@ -78,7 +80,7 @@ Android 13 and later can block this for apps installed from a file. From a compu
 
 ```bash
 adb connect BOX_ADDRESS:5555
-adb shell appops set io.github.tcsevens.molette ACCESS_RESTRICTED_SETTINGS allow
+adb shell appops set app.molette.tv ACCESS_RESTRICTED_SETTINGS allow
 ```
 
 Then turn the service on again.
