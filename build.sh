@@ -1,19 +1,29 @@
-#!/bin/bash
-# Ubuntu: apt install default-jdk aapt apksigner zipalign dalvik-exchange libandroid-23-java
+#!/usr/bin/env bash
+# Tests and builds Molette without Gradle: javac -> aapt -> dx -> zipalign -> apksigner, as Pochette does.
+# Needs (Ubuntu/Debian): default-jdk aapt apksigner zipalign dalvik-exchange libandroid-23-java
 set -euo pipefail
 cd "$(dirname "$0")"
-JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
-rm -rf build; mkdir -p build/classes build/test
-javac -encoding UTF-8 -nowarn -d build/test src/io/github/tcsevens/molette/{Speaker,Local,Journal,LogServer,Qr}.java test/*.java
-java -cp build/test io.github.tcsevens.molette.CoreTest
-mkdir -p build/gen
-aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I "$JAR" -F build/base.apk
-javac -encoding UTF-8 -nowarn -source 8 -target 8 -bootclasspath "$JAR" -d build/classes src/io/github/tcsevens/molette/*.java build/gen/io/github/tcsevens/molette/R.java
-dalvik-exchange --dex --min-sdk-version=26 --output=build/classes.dex build/classes
-(cd build && aapt add base.apk classes.dex >/dev/null)
-zipalign -f 4 build/base.apk build/aligned.apk
-[ -f signing.jks ] || keytool -genkeypair -keystore signing.jks -storepass android -keypass android \
-  -alias key -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Molette"
-apksigner sign --ks signing.jks --ks-pass pass:android --out molette.apk build/aligned.apk
-apksigner verify --verbose molette.apk | head -4
-ls -l molette.apk
+ANDROID_JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
+SRC=src/io/github/tcsevens/molette
+B=build; rm -rf $B; mkdir -p $B/gen $B/classes $B/test $B/dex
+
+# What talks to the speaker doesn't need Android, so it's tested here first.
+javac -nowarn -encoding UTF-8 -d $B/test $SRC/{Speaker,Upnp,Discovery,Local,Journal,LogServer,QrCode}.java test/*.java
+java -cp $B/test io.github.tcsevens.molette.CoreTest
+
+aapt package -f -m -J $B/gen -M AndroidManifest.xml -S res -I "$ANDROID_JAR" -F $B/unsigned.apk
+javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$ANDROID_JAR" \
+      -d $B/classes $(find src $B/gen -name '*.java')
+dalvik-exchange --dex --min-sdk-version=26 --output=$B/dex/classes.dex $B/classes
+(cd $B/dex && aapt add ../unsigned.apk classes.dex >/dev/null)
+zipalign -f -p 4 $B/unsigned.apk $B/aligned.apk
+
+# Your own key, made the first time. Keep it: an update has to be signed with the same one.
+KS=${KEYSTORE:-signing.jks}
+if [ ! -f "$KS" ]; then
+  keytool -genkeypair -keystore "$KS" -storepass android -keypass android -alias key \
+          -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Molette" >/dev/null 2>&1
+fi
+apksigner sign --ks "$KS" --ks-pass pass:android --key-pass pass:android --ks-key-alias key \
+          --out molette.apk $B/aligned.apk
+apksigner verify molette.apk && echo "OK -> $(pwd)/molette.apk"

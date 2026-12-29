@@ -3,6 +3,7 @@ package io.github.tcsevens.molette;
 
 import android.accessibilityservice.AccessibilityService;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -445,10 +446,13 @@ public final class VolumeService extends AccessibilityService implements Speaker
         }
     }
 
-    /** Whether it's turned on in the TV's settings, even if it hasn't started yet. */
+    /** Whether the person turned it on. Android may still be starting it. */
     static boolean enabled(Context c) {
-        String all = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        return running != null || all != null && all.contains(c.getPackageName() + "/");
+        if (running != null) return true;
+        ComponentName us = new ComponentName(c, VolumeService.class);
+        String on = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        if (on != null) for (String each : on.split(":")) if (us.equals(ComponentName.unflattenFromString(each))) return true;
+        return false;
     }
 
     static boolean showsMute(Context c) { return prefs(c).getBoolean("showMute", true); }
@@ -732,12 +736,14 @@ public final class VolumeService extends AccessibilityService implements Speaker
 
     private WindowManager.LayoutParams place(int width, int height) {
         float d = getResources().getDisplayMetrics().density;
-        WindowManager.LayoutParams place = new WindowManager.LayoutParams(Math.round(width * d), Math.round(height * d),
-                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
-                        | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
-                PixelFormat.TRANSLUCENT);
+        WindowManager.LayoutParams place = new WindowManager.LayoutParams();
+        place.width = Math.round(width * d);
+        place.height = Math.round(height * d);
+        place.format = PixelFormat.TRANSLUCENT;
+        place.type = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY;
+        // Only to look at: the app below keeps the keys.
+        place.flags = WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
         place.setTitle(getString(R.string.app_name));
         place.gravity = Spot.gravity(this);
         if (Spot.column(this) != 1) place.x = Math.round(48 * d); // the edge that some TVs cut off

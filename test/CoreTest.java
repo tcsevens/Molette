@@ -143,6 +143,29 @@ public class CoreTest {
             public void lost(Speaker f) { got.add(new int[]{-9}); }
         });
 
+        check(Upnp.unescape("a &lt;b&gt; &quot;c&apos; &amp;lt; &x; & d").equals("a <b> \"c' &lt; &x; & d"), "entities, each once");
+        check("Salon & TV".equals(Upnp.tag("<a><roomName> Salon &amp; TV </roomName></a>", "roomName")) && Upnp.tag("<b></b>", "b") == null && Upnp.tag("<b>1</b>", "c") == null, "text of a tag");
+        try (DatagramSocket crowd = new DatagramSocket(0, InetAddress.getByName("127.0.0.1"))) {
+            BlockingQueue<String> asked = new LinkedBlockingQueue<>();
+            Thread t = new Thread(() -> {
+                try {
+                    while (true) {
+                        DatagramPacket p = new DatagramPacket(new byte[2048], 2048); crowd.receive(p);
+                        String ask = new String(p.getData(), 0, p.getLength()); asked.add(ask);
+                        if (asked.size() == 1) continue; // the first one gets lost
+                        String at = ask.contains(":ZonePlayer:") ? "SERVER: Linux UPnP/1.0 Sonos/90.0\r\nLOCATION: http://127.0.0.1:1400/x.xml" : "LOCATION: http://127.0.0.1:99/desc.xml";
+                        for (String each : new String[]{at, "LOCATION: http://10.9.9.9:99/elsewhere.xml"}) { byte[] b = ("HTTP/1.1 200 OK\r\n" + each + "\r\n\r\n").getBytes(); crowd.send(new DatagramPacket(b, b.length, p.getSocketAddress())); }
+                    }
+                } catch (IOException closed) { }
+            });
+            t.setDaemon(true); t.start();
+            InetSocketAddress real = Discovery.everyone; Discovery.everyone = new InetSocketAddress("127.0.0.1", crowd.getLocalPort());
+            check(Discovery.ssdp(false, 900).equals(java.util.Arrays.asList("127.0.0.1")), "search: a Sonos is found though a call got lost");
+            check(asked.size() == 3 && asked.peek().equals("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 1\r\nST: urn:schemas-upnp-org:device:ZonePlayer:1\r\n\r\n"), "search: three calls, well written");
+            check(new java.util.HashSet<>(Discovery.ssdp(true, 900)).equals(new java.util.HashSet<>(java.util.Arrays.asList("127.0.0.1", "http://127.0.0.1:99/desc.xml"))), "search: other brands too, but no link to elsewhere");
+            Discovery.everyone = real;
+        }
+
         Fake arc = new Fake(true, 100, 30);
         Speaker.sonosPort = arc.port();
         Speaker s = Speaker.open("127.0.0.1");
@@ -249,7 +272,7 @@ public class CoreTest {
         w.close();
         if (a.length > 0) for (String line : Files.readAllLines(Paths.get(a[0]))) {
             StringBuilder b = new StringBuilder();
-            for (boolean[] r : Qr.encode(line.getBytes("UTF-8"))) { for (boolean d : r) b.append(d ? '1' : '0'); b.append(' '); }
+            for (boolean[] r : QrCode.encode(line)) { for (boolean d : r) b.append(d ? '1' : '0'); b.append(' '); }
             Files.write(Paths.get(a[0] + ".qr"), (b + "\n").getBytes(), StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         }
         System.exit(0);

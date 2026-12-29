@@ -842,7 +842,7 @@ public final class MainActivity extends Activity {
     }
 
     private Bitmap picture(String text, int width) {
-        boolean[][] dark = Qr.encode(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        boolean[][] dark = QrCode.encode(text);
         int edge = 4, size = dark.length + 2 * edge, each = Math.max(1, dp(width) / size);
         Bitmap b = Bitmap.createBitmap(size * each, size * each, Bitmap.Config.ARGB_8888);
         b.eraseColor(0xFFFFFFFF);

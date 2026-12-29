@@ -60,7 +60,7 @@ Good to know:
 
 ## Install
 
-1. **Download** [molette-1.0.apk](https://github.com/tcsevens/Molette/raw/main/apk/molette-1.0.apk). It's also in [Releases](https://github.com/tcsevens/Molette/releases).
+1. **Download** [molette-1.0.1.apk](https://github.com/tcsevens/Molette/raw/main/apk/molette-1.0.1.apk). It's also in [Releases](https://github.com/tcsevens/Molette/releases).
 2. **Put it on the box.** The easy way is a file manager with network transfer, such as **File Manager +** from the Play Store:
    - On the box, open File Manager + and choose **Access from network**. It shows an address.
    - On a computer on the same network, open that address in the file explorer and copy the APK into the `Download` folder.
@@ -107,11 +107,17 @@ sudo apt install default-jdk aapt apksigner zipalign dalvik-exchange libandroid-
 
 The tests run before the build. The first run makes `signing.jks`, your signing key: keep it, and don't publish it. An APK signed with another key can't update the one from Releases.
 
-Everything that talks to the speaker is in `Speaker.java`, and in `Local.java` for the websocket. That's where to add a brand.
+Everything that talks to the speaker is in `Speaker.java`, with `Upnp.java` and `Discovery.java` for UPnP, and `Local.java` for the websocket. That's where to add a brand.
 
 ## Support
 
 Molette is free. If it's useful to you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/tcsevens). A star, an idea or a bug report helps too.
+
+## Credits
+
+- The idea came from [Look Hear](https://github.com/Fofer/look-hear) by Fofer, which shows the volume on the TV itself, with many more themes and animations.
+- The code that talks to the Sonos comes from [Pochette](https://github.com/tcsevens/Pochette), my other app.
+- The QR code method is the one of [Project Nayuki's generator](https://www.nayuki.io/page/qr-code-generator-library) (MIT).
 
 ## License
 

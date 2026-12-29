@@ -1,22 +1,15 @@
 // SPDX-License-Identifier: MIT
 package io.github.tcsevens.molette;
 
-import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.DatagramPacket;
-import java.net.DatagramSocket;
-import java.net.HttpURLConnection;
-import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -139,7 +132,7 @@ final class Speaker {
         String name = Local.field(device, "name");
         if (name != null && !name.isEmpty() && !name.matches("[A-Z0-9]+(_[A-Z0-9]+)+")) return name;
         try { // often still there with UPnP turned off
-            return text(get(new URL("http", host, sonosPort, "/xml/device_description.xml")), "roomName");
+            return Upnp.tag(Upnp.page(new URL("http", host, sonosPort, "/xml/device_description.xml")), "roomName");
         } catch (IOException none) {
             return null;
         }
@@ -177,8 +170,8 @@ final class Speaker {
 
     private static Speaker openUpnp(String host) throws IOException {
         URL base = new URL("http", host, sonosPort, "/");
-        String page = get(new URL(base, "/xml/device_description.xml"));
-        String room = text(page, "roomName"), model = text(page, "modelName");
+        String page = Upnp.page(new URL(base, "/xml/device_description.xml"));
+        String room = Upnp.tag(page, "roomName"), model = Upnp.tag(page, "modelName");
         if (room == null && model == null) throw new IOException("not a Sonos player");
         if (model == null) model = "Sonos";
         if (model.startsWith("Sonos ")) model = model.substring(6);
@@ -189,19 +182,19 @@ final class Speaker {
 
     private static Speaker openOther(String location) throws IOException {
         URL base = new URL(location);
-        String page = get(base);
+        String page = Upnp.page(base);
         Matcher m = Pattern.compile("<service>(.*?)</service>", Pattern.DOTALL).matcher(page);
         while (m.find()) {
-            String type = text(m.group(1), "serviceType"), to = text(m.group(1), "controlURL");
+            String type = Upnp.tag(m.group(1), "serviceType"), to = Upnp.tag(m.group(1), "controlURL");
             if (type == null || to == null || !type.contains(":RenderingControl:")) continue;
             URL control = own(base, to);
-            String events = text(m.group(1), "eventSubURL"), details = text(m.group(1), "SCPDURL");
-            String name = text(page, "friendlyName"), model = text(page, "modelName");
+            String events = Upnp.tag(m.group(1), "eventSubURL"), details = Upnp.tag(m.group(1), "SCPDURL");
+            String name = Upnp.tag(page, "friendlyName"), model = Upnp.tag(page, "modelName");
             if (model == null) model = "UPnP";
             int max = 100;
             if (details != null) {
-                Matcher v = Pattern.compile("<name>\\s*Volume\\s*</name>(.*?)</stateVariable>", Pattern.DOTALL).matcher(get(own(base, details)));
-                String most = v.find() ? text(v.group(1), "maximum") : null;
+                Matcher v = Pattern.compile("<name>\\s*Volume\\s*</name>(.*?)</stateVariable>", Pattern.DOTALL).matcher(Upnp.page(own(base, details)));
+                String most = v.find() ? Upnp.tag(v.group(1), "maximum") : null;
                 if (most != null && most.matches("\\d{1,5}") && Integer.parseInt(most) > 0) max = Integer.parseInt(most);
             }
             return new Speaker(location, false, name == null ? model : name, model, control, events == null ? null : own(base, events), type, max);
@@ -231,7 +224,7 @@ final class Speaker {
                     continue;
                 }
                 if (!s.withoutUpnp()) try {
-                    s.input = number(s.soap(new URL(s.control, "/DeviceProperties/Control"),
+                    s.input = number(Upnp.soap(new URL(s.control, "/DeviceProperties/Control"),
                             "urn:schemas-upnp-org:service:DeviceProperties:1", "GetZoneInfo", ""), "HTAudioIn");
                 } catch (IOException unknown) {
                     // It's still listed, just not as one for a TV.
@@ -253,35 +246,12 @@ final class Speaker {
         return !all.isEmpty() && (all.get(0).forTv() || all.size() == 1) ? all.get(0) : null;
     }
 
-    private static Iterable<String> search(boolean others) {
-        Map<String, String> found = new LinkedHashMap<>(); // by host, or by location
-        try (DatagramSocket socket = new DatagramSocket()) {
-            InetAddress group = InetAddress.getByName("239.255.255.250");
-            for (int i = 0; i < 3; i++) {
-                for (String what : others ? new String[] {"ZonePlayer", "MediaRenderer"} : new String[] {"ZonePlayer"}) {
-                    byte[] ask = ("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 1\r\n"
-                            + "ST: urn:schemas-upnp-org:device:" + what + ":1\r\n\r\n").getBytes("UTF-8");
-                    socket.send(new DatagramPacket(ask, ask.length, group, 1900));
-                }
-            }
-            byte[] buffer = new byte[2048];
-            long end = System.nanoTime() + 2500000000L;
-            for (long left; (left = (end - System.nanoTime()) / 1000000) > 0; ) {
-                socket.setSoTimeout((int) left);
-                DatagramPacket reply = new DatagramPacket(buffer, buffer.length);
-                socket.receive(reply);
-                String host = reply.getAddress().getHostAddress(), said = new String(buffer, 0, reply.getLength(), "UTF-8");
-                String location = header(said, "LOCATION");
-                if (said.contains("Sonos")) found.put(host, host);
-                else if (others && location != null && location.startsWith("http://" + host + ":")) found.put(location, location);
-            }
-        } catch (IOException doneOrOffline) {
-            // The time is up, or there's no network.
-        }
-        boolean sonos = false;
-        for (String address : found.keySet()) sonos |= !address.startsWith("http");
-        if (!sonos && finder != null) for (String host : finder.find()) found.put(host, host);
-        return found.values();
+    private static List<String> search(boolean others) {
+        List<String> found = Discovery.ssdp(others, 2500);
+        for (String address : found) if (isAddress(address)) return found;
+        // No Sonos: UPnP may be turned off.
+        if (finder != null) for (String host : finder.find()) if (!found.contains(host)) found.add(host);
+        return found;
     }
 
     // Volume, always from 0 to 100 here
@@ -419,7 +389,7 @@ final class Speaker {
 
     boolean muted() throws IOException {
         if (player != null) return flag(local("playerVolume", "getVolume", "{}"), "muted") == 1;
-        String now = text(rendering("GetMute", "<Channel>Master</Channel>"), "CurrentMute");
+        String now = Upnp.tag(rendering("GetMute", "<Channel>Master</Channel>"), "CurrentMute");
         return "1".equals(now) || "true".equalsIgnoreCase(now);
     }
 
@@ -449,69 +419,13 @@ final class Speaker {
     }
 
     private String rendering(String action, String arguments) throws IOException {
-        return soap(control, service, action, "<InstanceID>0</InstanceID>" + arguments);
-    }
-
-    private String soap(URL to, String type, String action, String arguments) throws IOException {
-        byte[] body = ("<?xml version=\"1.0\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\""
-                + " s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:" + action
-                + " xmlns:u=\"" + type + "\">" + arguments + "</u:" + action + "></s:Body></s:Envelope>").getBytes("UTF-8");
-        HttpURLConnection c = connection(to);
-        try {
-            c.setDoOutput(true);
-            // Never let the platform silently send a relative change twice.
-            c.setFixedLengthStreamingMode(body.length);
-            c.setRequestProperty("Content-Type", "text/xml; charset=\"utf-8\"");
-            c.setRequestProperty("SOAPACTION", "\"" + type + "#" + action + "\"");
-            c.getOutputStream().write(body);
-            if (c.getResponseCode() != 200) {
-                String why = c.getErrorStream() == null ? null : text(read(c.getErrorStream()), "errorCode");
-                throw new IOException(action + " answered " + c.getResponseCode() + (why == null ? "" : ", error " + why));
-            }
-            return read(c.getInputStream());
-        } finally {
-            c.disconnect();
-        }
-    }
-
-    private static String get(URL from) throws IOException {
-        HttpURLConnection c = connection(from);
-        try {
-            return read(c.getInputStream());
-        } finally {
-            c.disconnect();
-        }
-    }
-
-    private static HttpURLConnection connection(URL to) throws IOException {
-        HttpURLConnection c = (HttpURLConnection) to.openConnection();
-        c.setConnectTimeout(TIMEOUT_MS);
-        c.setReadTimeout(TIMEOUT_MS);
-        c.setInstanceFollowRedirects(false);
-        return c;
-    }
-
-    private static String read(InputStream in) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] b = new byte[2048];
-        for (int n; (n = in.read(b)) > 0 && out.size() < MAX_BYTES; ) out.write(b, 0, n);
-        return out.toString("UTF-8");
+        return Upnp.soap(control, service, action, "<InstanceID>0</InstanceID>" + arguments);
     }
 
     private static int number(String xml, String tag) throws IOException {
-        String s = text(xml, tag);
+        String s = Upnp.tag(xml, tag);
         if (s == null || !s.matches("\\d{1,6}")) throw new IOException("no " + tag);
         return Integer.parseInt(s);
-    }
-
-    private static String text(String xml, String tag) {
-        Matcher m = Pattern.compile("<" + tag + ">\\s*([^<]{1,300}?)\\s*</" + tag + ">").matcher(xml);
-        return m.find() ? plain(m.group(1)) : null;
-    }
-
-    private static String plain(String xml) {
-        return xml.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'")
-                .replace("&amp;", "&");
     }
 
     static String header(String head, String name) {
@@ -609,7 +523,7 @@ final class Speaker {
                     }
                     s.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".getBytes("UTF-8"));
                     int volume = -1, muted = -1, night = -1, voice = -1;
-                    Matcher m = CHANGE.matcher(plain(new String(body, "UTF-8")));
+                    Matcher m = CHANGE.matcher(Upnp.unescape(new String(body, "UTF-8")));
                     while (m.find()) {
                         String about = m.group(2).toLowerCase(java.util.Locale.ROOT);
                         Matcher v = VALUE.matcher(about);
