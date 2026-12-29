@@ -60,7 +60,7 @@ Good to know:
 
 ## Install
 
-1. **Download** [molette-1.0.1.apk](https://github.com/tcsevens/Molette/raw/main/apk/molette-1.0.1.apk). It's also in [Releases](https://github.com/tcsevens/Molette/releases).
+1. **Download** the APK from the [latest release](https://github.com/tcsevens/Molette/releases/latest).
 2. **Put it on the box.** The easy way is a file manager with network transfer, such as **File Manager +** from the Play Store:
    - On the box, open File Manager + and choose **Access from network**. It shows an address.
    - On a computer on the same network, open that address in the file explorer and copy the APK into the `Download` folder.
