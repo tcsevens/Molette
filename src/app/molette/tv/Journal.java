@@ -13,7 +13,8 @@ import java.util.Date;
 import java.util.Locale;
 
 /** What happened lately, kept on the device, also after a crash. Holds no room names and no keys but the volume ones. */
-final class Journal {
+public final class Journal {
+    public static final String FILE = "journal.txt"; // its name, among the app's own files
     private static final int LINES = 400;
     private static final ArrayDeque<String> lines = new ArrayDeque<>();
     private static File file;
@@ -22,7 +23,7 @@ final class Journal {
     private Journal() {}
 
     /** Reads back what was saved, and from then on also notes crashes. */
-    static synchronized void open(File in) {
+    public static synchronized void open(File in) {
         if (file != null) return;
         file = in;
         if (in.exists()) {
@@ -47,7 +48,7 @@ final class Journal {
         });
     }
 
-    static synchronized void add(String what) {
+    public static synchronized void add(String what) {
         String line = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.ROOT).format(new Date()) + "  " + what.trim();
         for (String part : line.split("\n")) keep(part);
         if (file == null) return;
@@ -59,13 +60,13 @@ final class Journal {
         save(line + "\n", true);
     }
 
-    static synchronized String all() {
+    public static synchronized String all() {
         StringBuilder b = new StringBuilder();
         for (String line : lines) b.append(line).append('\n');
         return b.toString();
     }
 
-    static synchronized void clear() {
+    public static synchronized void clear() {
         lines.clear();
         rewrite();
     }

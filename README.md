@@ -109,7 +109,7 @@ sudo apt install default-jdk aapt apksigner zipalign dalvik-exchange libandroid-
 
 The tests run before the build. The first run makes `signing.jks`, your signing key: keep it, and don't publish it. An APK signed with another key can't update the one from Releases.
 
-Everything that talks to the speaker is in `Speaker.java`, with `Upnp.java` and `Discovery.java` for UPnP, and `Local.java` for the websocket. That's where to add a brand.
+Want to change something, add a brand or take the project further? [CONTRIBUTING.md](CONTRIBUTING.md) is the map of the code.
 
 ## Support
 

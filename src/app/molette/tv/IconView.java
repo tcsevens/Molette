@@ -9,14 +9,14 @@ import android.graphics.Path;
 import android.view.View;
 
 /** A line icon that takes the color for the state of the button it's in. */
-final class IconView extends View {
-    static final int SPEAKER = 0, SCREEN = 1, REMOTE = 2, HEART = 3, MOON = 4, VOICE = 5, CHECK = 6, WARN = 7;
+public final class IconView extends View {
+    public static final int SPEAKER = 0, SCREEN = 1, REMOTE = 2, HEART = 3, MOON = 4, VOICE = 5, CHECK = 6, WARN = 7;
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int which;
     private final ColorStateList colors;
 
-    IconView(Context c, int which, ColorStateList colors) {
+    public IconView(Context c, int which, ColorStateList colors) {
         super(c);
         this.which = which;
         this.colors = colors;
@@ -28,10 +28,11 @@ final class IconView extends View {
     }
 
     @Override protected void onDraw(Canvas c) {
-        draw(c, p, which, getWidth() / 2f, getHeight() / 2f, Math.min(getWidth(), getHeight()), colors.getColorForState(getDrawableState(), colors.getDefaultColor()));
+        int color = colors.getColorForState(getDrawableState(), colors.getDefaultColor());
+        draw(c, p, which, getWidth() / 2f, getHeight() / 2f, Math.min(getWidth(), getHeight()), color);
     }
 
-    static void draw(Canvas c, Paint p, int which, float x, float y, float size, int color) {
+    public static void draw(Canvas c, Paint p, int which, float x, float y, float size, int color) {
         c.save();
         c.translate(x - size / 2, y - size / 2);
         c.scale(size / 24, size / 24);

@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: MIT
+package app.molette.tv;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+/** The settings, as they're saved. A name can't change without losing what people chose. */
+public final class Prefs {
+    // Speaker
+    public static final String HOST = "host"; // an IP address or URL, or "" to find the speaker by itself
+    public static final String PICKED = "picked"; // whether HOST comes from the list, rather than typed in
+
+    // Display. What's on or off is on at first.
+    public static final String LANGUAGE = "lang";
+    public static final String STYLE = "style", NUMBER = "number", COLUMN = "column", ROW = "row";
+    public static final String SHOW_MUTE = "showMute";
+    public static final String RING_IN_BAR = "hint", RING_SPOT = "ringSpot", RING_CLEAR = "ringClear";
+
+    // Buttons. The ones chosen for something are in Buttons.
+    public static final String STEP = "step", HOLD_OK = "holdOk";
+    public static final int MOST_STEP = 10;
+
+    private Prefs() {}
+
+    public static SharedPreferences of(Context c) { return c.getSharedPreferences("settings", Context.MODE_PRIVATE); }
+
+    public static String host(Context c) { return of(c).getString(HOST, ""); }
+
+    public static boolean picked(Context c) { return of(c).getBoolean(PICKED, false); }
+
+    /** How much a press changes the volume. */
+    public static int step(Context c) { return of(c).getInt(STEP, 2); }
+
+    public static boolean isOn(Context c, String key) { return of(c).getBoolean(key, true); }
+
+    public static boolean showsMute(Context c) { return isOn(c, SHOW_MUTE); }
+
+    /** Whether holding OK opens the panel. */
+    public static boolean holdsOk(Context c) { return isOn(c, HOLD_OK); }
+}

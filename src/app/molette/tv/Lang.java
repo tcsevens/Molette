@@ -6,13 +6,13 @@ import android.content.res.Configuration;
 import java.util.Locale;
 
 /** The language chosen in the settings: the TV's own, French or English. */
-final class Lang {
-    static final String[] ALL = {"", "fr", "en"};
+public final class Lang {
+    public static final String[] ALL = {"", "fr", "en"};
 
     private Lang() {}
 
-    static int which(Context c) {
-        String now = VolumeService.prefs(c).getString("lang", "");
+    public static int which(Context c) {
+        String now = Prefs.of(c).getString(Prefs.LANGUAGE, "");
         for (int i = 0; i < ALL.length; i++) if (ALL[i].equals(now)) return i;
         return 0;
     }
