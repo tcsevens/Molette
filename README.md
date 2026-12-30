@@ -40,9 +40,12 @@ Remote ──▶ TV or box ──▶ Sonos soundbar
 
 Molette speaks UPnP first. If UPnP is turned off in the Sonos app, it switches to Sonos's local websocket by itself, for everything but setting the volume limit.
 
-## Compatibility
+## What you need
 
-Android 8 or later is needed.
+- **An Android TV or Google TV box** with Android 8 or later, on the same network as the soundbar.
+- **A remote that controls the soundbar itself.** You can set it up in the Sonos app, in the room's TV settings. To check: the volume in the Sonos app has to move when you press + or −. If the remote only changes the box's own volume, you'll see the box's bar instead of Molette's.
+
+## Compatibility
 
 | Speaker | Status |
 |---|---|
