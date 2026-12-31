@@ -39,9 +39,10 @@ final class LocalAnnouncements extends Thread {
         try {
             while (!ended) tell(socket.next());
         } catch (IOException e) {
-            if (!ended) listener.lost(speaker);
+            boolean lost = !ended;
+            end(); // first, as the listener may subscribe again at once
+            if (lost) listener.lost(speaker);
         }
-        end();
     }
 
     private void tell(String said) {

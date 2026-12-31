@@ -19,7 +19,7 @@ final class RingPage extends Page {
 
     @Override void build() {
         heading(string(R.string.ring_why));
-        preview = new Preview(navigator, true);
+        preview = new Preview(navigator, Preview.RING);
         Row inBar = toggle(string(R.string.ring_bar), null, Prefs.RING_IN_BAR, R.string.shown, R.string.hidden);
         Row holdOk = toggle(string(R.string.hold_ok), string(R.string.hold_ok_why), Prefs.HOLD_OK, R.string.on, R.string.off);
         final Row[] alone = new Row[3];
@@ -31,7 +31,7 @@ final class RingPage extends Page {
         });
         alone[1] = row(string(R.string.clear), null, BadgeView.clear(activity) + " %", new Runnable() {
             @Override public void run() {
-                int next = clearer();
+                int next = BadgeView.clearer(BadgeView.clear(activity));
                 change(Prefs.RING_CLEAR, next, alone[1], next + " %");
             }
         });
@@ -50,12 +50,6 @@ final class RingPage extends Page {
         Prefs.of(activity).edit().putInt(key, to).apply();
         row.setValue(shown);
         preview.draw();
-    }
-
-    /** The next step of transparency, and after the last one the first. */
-    private int clearer() {
-        for (int each : BadgeView.CLEAR) if (each > BadgeView.clear(activity)) return each;
-        return BadgeView.CLEAR[0];
     }
 
     private void demo() {

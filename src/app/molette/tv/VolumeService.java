@@ -74,7 +74,7 @@ public final class VolumeService extends AccessibilityService {
         Journal.add("Service stopped");
         running = null;
         ui.removeCallbacksAndMessages(null);
-        overlay.remove();
+        overlay.removeAll();
         if (control.started()) {
             unregisterReceiver(screenOn);
             control.stop();

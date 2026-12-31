@@ -11,15 +11,17 @@ import app.molette.tv.R;
 import app.molette.tv.overlay.Bar;
 import app.molette.tv.overlay.Spot;
 
-/** A small TV, on which the arrows move the bar. */
+/** A small TV, on which the arrows move the bar, or the notification for the sound format. */
 final class ScreenView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float d = getResources().getDisplayMetrics().density;
+    private final Spot spot;
     private final Runnable moved, done;
     private float x = -1, y;
 
-    ScreenView(Context c, Runnable moved, Runnable done) {
+    ScreenView(Context c, Spot spot, Runnable moved, Runnable done) {
         super(c);
+        this.spot = spot;
         this.moved = moved;
         this.done = done;
         setFocusable(true);
@@ -47,7 +49,7 @@ final class ScreenView extends View {
     }
 
     private boolean go(int columns, int rows) {
-        if (Spot.move(getContext(), columns, rows)) {
+        if (spot.move(getContext(), columns, rows)) {
             invalidate();
             moved.run();
         }
@@ -68,6 +70,10 @@ final class ScreenView extends View {
         boolean along = style == Bar.EDGE;
         float bw = along ? 6 * d : Math.max(8 * d, Math.min(bigger(style), slim(style)) * scale * d);
         float bh = Math.min(h * 0.28f, Bar.height(style) * scale * d);
+        if (spot == Spot.FORMAT) {
+            bw = 48 * d;
+            bh = 18 * d;
+        }
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(Look.CARD);
         c.drawRoundRect(edge, edge, w - edge, h - edge, 14 * d, 14 * d, paint);
@@ -80,7 +86,7 @@ final class ScreenView extends View {
         for (int i = 0; i < 9; i++) {
             c.drawCircle(pad + bw / 2 + (i % 3) * (w - 2 * pad - bw) / 2, pad + bh / 2 + (i / 3) * (h - 2 * pad - bh) / 2, 2.5f * d, paint);
         }
-        float toX = pad + Spot.column(getContext()) * (w - 2 * pad - bw) / 2, toY = pad + Spot.row(getContext()) * (h - 2 * pad - bh) / 2;
+        float toX = pad + spot.column(getContext()) * (w - 2 * pad - bw) / 2, toY = pad + spot.row(getContext()) * (h - 2 * pad - bh) / 2;
         if (x < 0) { x = toX; y = toY; }
         x += (toX - x) * 0.35f;
         y += (toY - y) * 0.35f;

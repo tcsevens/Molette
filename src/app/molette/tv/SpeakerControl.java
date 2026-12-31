@@ -4,8 +4,10 @@ package app.molette.tv;
 import android.content.Context;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import app.molette.tv.speaker.Announcements;
+import app.molette.tv.speaker.Format;
 import app.molette.tv.speaker.Local;
 import app.molette.tv.speaker.Speaker;
 import app.molette.tv.speaker.Speakers;
@@ -36,9 +38,13 @@ public final class SpeakerControl implements Announcements.Listener {
         void modeSettled();
 
         void speakerLost();
+
+        /** {@link #format} changed. News: it's another one than the last that was heard, and not just the first. */
+        void formatChanged(boolean news);
     }
 
     private static final int RENEW_MS = 120000, POLL_MS = 2000; // while connected, with and without announcements
+    private static final int FORMAT_MS = 3000, SURE_MS = 800; // between two looks at the sound format, and to be sure of a new one
     private static final int SOON_MS = 2000, RETRY_MS = 10000; // while not connected, at first and later
     private static final int PATIENCE_MS = 40000; // before offering help
     private static final int REFUSED_MS = 8000; // how long a refusal stays on the settings page
@@ -58,6 +64,7 @@ public final class SpeakerControl implements Announcements.Listener {
     private Announcements announcements;
     private String silent; // the address of one that makes no announcements
     private String lastError; // the last one logged
+    private int formatCode = -1, newCode = -1; // the sound format, and one seen only once. -1 before the first.
 
     // Main thread only.
     private int volume = -1; // until it's known
@@ -67,10 +74,15 @@ public final class SpeakerControl implements Announcements.Listener {
     private boolean sending, keyHeld;
     private long commandedAt = -10000, refusedAt = -REFUSED_MS;
     private boolean limiting, limitRefused;
+    private Format format, lastFormat; // now, null without sound, and the last one that wasn't null
     private volatile int limit = -1; // the volume limit: 100 without, or -1 if this speaker can't
 
     private final Runnable connect = new Runnable() {
         @Override public void run() { connect(); }
+    };
+
+    private final Runnable lookAtFormat = new Runnable() {
+        @Override public void run() { lookAtFormat(); }
     };
 
     SpeakerControl(Context context, Handler ui, Display display) {
@@ -95,6 +107,9 @@ public final class SpeakerControl implements Announcements.Listener {
 
     /** Whether the speaker is known not to have this sound mode. */
     public boolean lacks(int mode) { return speaker != null && modes[mode] < 0; }
+
+    /** The sound that comes from the TV, or null without any, or if the speaker can't tell. */
+    public Format format() { return format; }
 
     /** The volume limit: 100 without, or -1 if this speaker can't. */
     public int limit() { return limit; }
@@ -240,7 +255,57 @@ public final class SpeakerControl implements Announcements.Listener {
         boolean polled = now.address.equals(silent);
         if (polled && !other) changed(now, volumeNow, mutedNow ? 1 : 0, -1, -1);
         speaker = now;
+        if (other) formatCode = newCode = -1;
+        net.removeCallbacks(lookAtFormat);
+        net.post(lookAtFormat);
         return polled ? POLL_MS : RENEW_MS;
+    }
+
+    // Sound format
+
+    /** Net thread: asks for the format now, and again in a while. {@link #join} starts it. */
+    private void lookAtFormat() {
+        Speaker from = speaker;
+        if (from == null) return;
+        int next = FORMAT_MS;
+        if (formatWanted()) {
+            try {
+                int code = from.format();
+                if (code < 0) {
+                    heardFormat(null, false);
+                    return;
+                }
+                // A new one has to be seen twice: there can be others for a moment when a film starts.
+                if (code != formatCode && code != newCode && formatCode >= 0) next = SURE_MS;
+                else if (code != formatCode) {
+                    Format now = Format.of(code);
+                    Journal.add("Sound format: " + (now == null ? "none" : now) + ", code " + code);
+                    heardFormat(now, formatCode >= 0);
+                    formatCode = code;
+                }
+                newCode = code;
+            } catch (IOException | RuntimeException e) {
+                // Whether it's still there is up to connect().
+            }
+        }
+        net.postDelayed(lookAtFormat, next);
+    }
+
+    /** Not while the box sleeps, or if it's shown nowhere. */
+    private boolean formatWanted() {
+        return (Prefs.isOn(context, Prefs.FORMAT_NOTE) || Prefs.isOn(context, Prefs.FORMAT_IN_BAR))
+                && context.getSystemService(PowerManager.class).isInteractive();
+    }
+
+    private void heardFormat(final Format now, final boolean tell) {
+        ui.post(new Runnable() {
+            @Override public void run() {
+                boolean news = tell && now != null && !now.equals(lastFormat);
+                format = now;
+                if (now != null) lastFormat = now;
+                display.formatChanged(news);
+            }
+        });
     }
 
     // Announcements, on a thread of their own

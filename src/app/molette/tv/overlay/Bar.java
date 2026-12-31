@@ -11,12 +11,14 @@ import app.molette.tv.Prefs;
 public final class Bar {
     public static final int PILL = 0, COLUMN = 1, DIAL = 2, PINK = 3, WHITE = 4, SLIDER = 5, BUTTONS = 6, FOLLOW = 7, EDGE = 8;
     private static final int[] WIDTHS = {288, 60, 116, 64, 64, 56, 104, 120, 140}, HEIGHTS = {52, 260, 116, 316, 316, 326, 164, 330, 320};
+    private static final int SLIDER_LOGO = 50, LOGO = 52, PILL_LOGO = 56; // what the logo adds
     private static final int INK = 0xF0131417;
 
     // What to draw.
     int style;
     boolean number, left, muted;
     Ring ring; // for the sound modes, or null
+    Logo logo; // of the sound format, or null
     int volume, direction = 1;
     float level, thick = 1; // small pictures need thicker lines
 
@@ -28,12 +30,24 @@ public final class Bar {
 
     public static int width(int style) { return WIDTHS[style]; }
 
-    /** With the ring, which makes some of them longer. */
-    public static int width(int style, boolean ring) { return WIDTHS[style] + (ring && style == PILL ? 44 : 0); }
+    /** With the ring and the logo, which make most of them longer. */
+    public static int width(int style, boolean ring, boolean logo) {
+        return WIDTHS[style] + (style != PILL ? 0 : (ring ? 44 : 0) + (logo ? PILL_LOGO : 0));
+    }
 
-    public static int height(int style, boolean ring) {
-        if (!ring || style == PILL || style == EDGE) return HEIGHTS[style];
-        return HEIGHTS[style] + (style == SLIDER ? 40 : style == BUTTONS ? 58 : 56);
+    public static int height(int style, boolean ring, boolean logo) {
+        if (style == PILL || style == EDGE) return HEIGHTS[style];
+        return HEIGHTS[style] + (ring ? style == SLIDER ? 40 : style == BUTTONS ? 58 : 56 : 0) + (logo ? above(style) : 0);
+    }
+
+    /** How much room the logo takes above the bar. */
+    private static int above(int style) {
+        switch (style) {
+            case PILL: case EDGE: return 0;
+            case SLIDER: return SLIDER_LOGO;
+            case FOLLOW: return LOGO - 6; // it's tall, and the panel has to fit under it
+            default: return LOGO;
+        }
     }
 
     /** The edge one is this tall in small pictures only: on the screen it's as tall as the screen. */
@@ -41,7 +55,9 @@ public final class Bar {
 
     /** Returns whether it's still moving. */
     boolean draw(Canvas c, float w, float h) {
-        bar(c, w, ring == null || style == EDGE ? h : HEIGHTS[style]);
+        if (logo != null) c.translate(0, above(style));
+        bar(c, w, style == EDGE ? h : HEIGHTS[style]);
+        if (logo != null) logo(c, w, h);
         if (ring == null) return false;
         switch (style) {
             case PILL: return ring.draw(c, 305, 26, 36);
@@ -60,6 +76,35 @@ public final class Bar {
         p.setColor(INK);
         c.drawCircle(x, y, 22, p);
         return ring.draw(c, x, y, 34);
+    }
+
+    /** In the bar if it's a box, or in a box of its own above it. */
+    private void logo(Canvas c, float w, float h) {
+        boolean tiny = thick > 1;
+        if (style == PILL) {
+            logo.stack(c, (ring == null ? 288 : 332) + 20, 26, tiny);
+            return;
+        }
+        if (style == SLIDER) {
+            logo.stack(c, 28, (number ? 0 : 32) - 20, tiny);
+            return;
+        }
+        float x = 32, y = -30;
+        switch (style) {
+            case COLUMN: x = 30; if (!number) y += 52; break;
+            case DIAL: x = 58; break;
+            case BUTTONS: x = 52; break;
+            case FOLLOW: x = left ? 26 : 94; y += 6; break;
+            case EDGE:
+                if (tiny) return; // no room
+                x = left ? 44 : w - 44;
+                y = h - (ring == null ? 104 : 160);
+                break;
+            default: if (!number) y += 34;
+        }
+        p.setStyle(Paint.Style.FILL);
+        box(c, x - 26, y - 22, x + 26, y + 22, 16, INK);
+        logo.stack(c, x, y, tiny);
     }
 
     private void bar(Canvas c, float w, float h) {
@@ -120,7 +165,7 @@ public final class Bar {
                 }
                 break;
             case SLIDER: {
-                box(c, 0, number ? 0 : 32, 56, ring == null ? 326 : 366, 28, 0xF2303846);
+                box(c, 0, (number ? 0 : 32) - (logo == null ? 0 : SLIDER_LOGO), 56, ring == null ? 326 : 366, 28, 0xF2303846);
                 if (number) digits(c, 28, 28, thick > 1 ? 34 : 20, Look.WHITE, false);
                 float at = 274 - 220 * part;
                 box(c, 28 - 2 * thick, 54, 28 + 2 * thick, 274, 2 * thick, 0xFF6C7687);

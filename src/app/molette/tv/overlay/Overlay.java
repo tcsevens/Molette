@@ -12,21 +12,26 @@ import app.molette.tv.Prefs;
 import app.molette.tv.R;
 import app.molette.tv.SpeakerControl;
 import app.molette.tv.VolumeService;
+import app.molette.tv.speaker.Format;
 import app.molette.tv.speaker.Speaker;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * What's drawn over the film: the volume bar, the panel of the two sound modes that opens from it, or a badge on its own
- * when a button changed a mode. Each is a window of its own, that never takes the keys: {@link app.molette.tv.Keys} does.
+ * when a button changed a mode. The notification for a new sound format is in {@link FormatNote}.
+ * Each is a window of its own, that never takes the keys: {@link app.molette.tv.Keys} does.
  * Everything here is on the main thread.
  */
 public final class Overlay implements SpeakerControl.Display {
     /** How long OK has to be held on the bar to open the panel. */
     public static final int HOLD_OK_MS = 500;
     private static final int SHOWN_MS = 2000, PANEL_MS = 7000, FADE_MS = 180;
-    private static final int EDGE_X = 48, EDGE_Y = 27; // the edge that some TVs cut off, in dp
+    private static final int BAR_X = 24, EDGE_Y = 27; // how far from the edges of the screen, in dp
 
     private final VolumeService service;
     private final Handler ui;
+    private final FormatNote note;
 
     private View view; // the bar or a badge, or null
     private PanelView panel; // with the bar only, or null
@@ -43,6 +48,7 @@ public final class Overlay implements SpeakerControl.Display {
     public Overlay(VolumeService service, Handler ui) {
         this.service = service;
         this.ui = ui;
+        note = new FormatNote(service, this, ui);
     }
 
     private SpeakerControl control() { return service.control; }
@@ -83,15 +89,25 @@ public final class Overlay implements SpeakerControl.Display {
         if (panel != null) remove(); // nothing left to choose
     }
 
+    @Override public void formatChanged(boolean news) {
+        Format format = control().format();
+        if (format != null && bar() != null && bar().hasLogo()) bar().format(format);
+        if (news && Prefs.isOn(service, Prefs.FORMAT_NOTE)) note.show(format);
+    }
+
+    /** Shows the notification for the format of now, or an example. */
+    public void demoFormat() { note.show(control().format() == null ? Format.ATMOS : control().format()); }
+
     // The bar
 
     /** Shows the bar, or updates it if it's there. */
     private void show() {
         if (control().volume() < 0) return;
         boolean withRing = control().hasModes() && Prefs.isOn(service, Prefs.RING_IN_BAR);
-        if (bar() == null || (ring() != null) != withRing) remove();
+        Format format = Prefs.isOn(service, Prefs.FORMAT_IN_BAR) ? control().format() : null;
+        if (bar() == null || (ring() != null) != withRing || bar().hasLogo() != (format != null)) remove();
         try {
-            if (view == null) addBar(withRing);
+            if (view == null) addBar(withRing, format);
         } catch (RuntimeException e) {
             Journal.add("Can't draw: " + e);
             return;
@@ -100,16 +116,16 @@ public final class Overlay implements SpeakerControl.Display {
         appear();
     }
 
-    private void addBar(boolean withRing) {
+    private void addBar(boolean withRing, Format format) {
         int style = Bar.style(service);
-        boolean left = Spot.column(service) == 0;
-        WindowManager.LayoutParams place = place(Bar.width(style, withRing), Bar.height(style, withRing));
+        boolean left = Spot.BAR.column(service) == 0, withLogo = format != null;
+        WindowManager.LayoutParams place = place(Bar.width(style, withRing, withLogo), Bar.height(style, withRing, withLogo));
         if (style == Bar.EDGE) { // always along a side
             place.gravity = Gravity.TOP | (left ? Gravity.LEFT : Gravity.RIGHT);
             place.height = WindowManager.LayoutParams.MATCH_PARENT;
             place.x = place.y = 0;
         }
-        add(new VolumeView(service, style, Bar.number(service), left, false, withRing), place);
+        add(new VolumeView(service, style, Bar.number(service), left, false, withRing, format), place);
         refresh();
     }
 
@@ -176,6 +192,7 @@ public final class Overlay implements SpeakerControl.Display {
         try {
             windows().addView(v, place);
             panel = v;
+            note.makeRoom();
             refresh();
         } catch (RuntimeException e) {
             Journal.add("Can't draw: " + e);
@@ -186,13 +203,15 @@ public final class Overlay implements SpeakerControl.Display {
     private int panelBottom(int width) {
         DisplayMetrics metrics = service.getResources().getDisplayMetrics();
         int screen = Math.round(metrics.widthPixels / metrics.density), tall = Math.round(metrics.heightPixels / metrics.density);
-        int style = Bar.style(service), column = Spot.column(service), row = Spot.row(service);
-        int barWidth = Bar.width(style, ring() != null), barHeight = Bar.height(style, ring() != null);
-        int left = column == 0 ? EDGE_X : column == 1 ? (screen - barWidth) / 2 : screen - EDGE_X - barWidth;
+        int style = Bar.style(service), column = Spot.BAR.column(service), row = Spot.BAR.row(service);
+        boolean withRing = ring() != null, withLogo = bar().hasLogo();
+        int barWidth = Bar.width(style, withRing, withLogo), barHeight = Bar.height(style, withRing, withLogo);
+        int left = column == 0 ? BAR_X : column == 1 ? (screen - barWidth) / 2 : screen - BAR_X - barWidth;
         boolean meets = left < (screen + width) / 2 + 12 && left + barWidth > (screen - width) / 2 - 12;
-        if (style == Bar.EDGE || !meets || row == 0) return EDGE_Y;
+        if (style == Bar.EDGE || !meets) return EDGE_Y;
         if (row == 2) return EDGE_Y + barHeight + 12;
-        return Math.max(8, Math.min(EDGE_Y, (tall - barHeight) / 2 - PanelView.HEIGHT - 8)); // lower, under a tall one
+        int under = row == 0 ? tall - EDGE_Y - barHeight : (tall - barHeight) / 2;
+        return Math.max(2, Math.min(EDGE_Y, under - PanelView.HEIGHT - 8)); // lower, under a tall one
     }
 
     /** Draws the sound modes again, in the panel and in the bar's round. */
@@ -241,12 +260,23 @@ public final class Overlay implements SpeakerControl.Display {
 
     // Windows
 
-    private WindowManager windows() { return service.getSystemService(WindowManager.class); }
+    WindowManager windows() { return service.getSystemService(WindowManager.class); }
 
     private float density() { return service.getResources().getDisplayMetrics().density; }
 
+    /** What's on the screen, apart from the notification. */
+    List<View> shown() {
+        List<View> all = new ArrayList<>();
+        if (view != null) all.add(view);
+        if (panel != null) all.add(panel);
+        return all;
+    }
+
     /** Where the bar goes, for a window of this size in dp. */
-    private WindowManager.LayoutParams place(int width, int height) {
+    private WindowManager.LayoutParams place(int width, int height) { return place(width, height, Spot.BAR, BAR_X); }
+
+    /** A window of this size, in one of the nine places, this far from the left or right edge. All in dp. */
+    WindowManager.LayoutParams place(int width, int height, Spot spot, int edge) {
         WindowManager.LayoutParams place = new WindowManager.LayoutParams();
         place.width = Math.round(width * density());
         place.height = Math.round(height * density());
@@ -256,9 +286,9 @@ public final class Overlay implements SpeakerControl.Display {
         place.flags = WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                 | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
         place.setTitle(service.getString(R.string.app_name));
-        place.gravity = Spot.gravity(service);
-        if (Spot.column(service) != 1) place.x = Math.round(EDGE_X * density());
-        if (Spot.row(service) != 1) place.y = Math.round(EDGE_Y * density());
+        place.gravity = spot.gravity(service);
+        if (spot.column(service) != 1) place.x = Math.round(edge * density());
+        if (spot.row(service) != 1) place.y = Math.round(EDGE_Y * density());
         return place;
     }
 
@@ -266,6 +296,7 @@ public final class Overlay implements SpeakerControl.Display {
         v.setAlpha(0);
         windows().addView(v, place);
         view = v;
+        note.makeRoom();
     }
 
     private void appear() {
@@ -299,6 +330,12 @@ public final class Overlay implements SpeakerControl.Display {
         view.animate().alpha(0).setDuration(FADE_MS).withEndAction(new Runnable() {
             @Override public void run() { if (view == leaving) remove(); }
         });
+    }
+
+    /** The service stops. */
+    public void removeAll() {
+        note.remove();
+        remove();
     }
 
     public void remove() {

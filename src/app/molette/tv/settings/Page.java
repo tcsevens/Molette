@@ -9,6 +9,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import app.molette.tv.Look;
 import app.molette.tv.Prefs;
+import app.molette.tv.R;
 import app.molette.tv.SpeakerControl;
 import app.molette.tv.VolumeService;
 import app.molette.tv.speaker.Speaker;
@@ -132,6 +133,18 @@ public abstract class Page {
     /** A gray row for what this speaker can't do: it leads nowhere, and pressing it only says why. */
     final Row locked(String name, String about, final int why) {
         Row row = row(name, about, null, new Runnable() { @Override public void run() { notice(why); } });
+        Ui.dim(row, true);
+        return row;
+    }
+
+    /** A gray row for what a Sonos only does with UPnP, which is off: pressing it says so, and checks again. */
+    final Row needsUpnp(String name, String about) {
+        Row row = row(name, about, null, new Runnable() {
+            @Override public void run() {
+                notice(R.string.needs_upnp);
+                if (control() != null) control().reconnect(); // it may be on again
+            }
+        });
         Ui.dim(row, true);
         return row;
     }

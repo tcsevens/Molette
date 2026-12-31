@@ -55,6 +55,9 @@ public abstract class Speaker {
     /** Sets the limit, and moves the volume so that it sounds the same, never louder in between. Returns the new volume. */
     public abstract int limit(int next) throws IOException;
 
+    /** Sonos: the code of the sound that comes from the TV, for {@link Format#of}, or -1 if it can't tell. */
+    public int format() throws IOException { return -1; }
+
     /** Lets go of any connection. It can still be used, and then connects again. */
     public abstract void close();
 

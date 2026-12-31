@@ -62,13 +62,6 @@ final class SpeakerPage extends Page {
         }
         String now = limit == 100 ? string(R.string.limit_off) : limit + " %";
         if (speaker == null || !speaker.withoutUpnp()) return link(name, what, now, new LimitPage(navigator));
-        Row row = row(name, now, null, new Runnable() {
-            @Override public void run() {
-                notice(R.string.limit_upnp);
-                if (control() != null) control().reconnect(); // it may be on again
-            }
-        });
-        Ui.dim(row, true);
-        return row;
+        return needsUpnp(name, now);
     }
 }

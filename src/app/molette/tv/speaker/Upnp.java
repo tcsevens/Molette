@@ -80,7 +80,7 @@ final class Upnp {
     /** The number in the first tag with this name. */
     static int number(String xml, String tag) throws IOException {
         String s = tag(xml, tag);
-        if (s == null || !s.matches("\\d{1,6}")) throw new IOException("no " + tag);
+        if (s == null || !s.matches("\\d{1,9}")) throw new IOException("no " + tag);
         return Integer.parseInt(s);
     }
 

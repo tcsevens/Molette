@@ -63,9 +63,7 @@ public final class Speakers {
 
     private static void readInput(UpnpSpeaker s) {
         try {
-            String zone = Upnp.soap(new URL(s.control, "/DeviceProperties/Control"),
-                    "urn:schemas-upnp-org:service:DeviceProperties:1", "GetZoneInfo", "");
-            s.input = Upnp.number(zone, "HTAudioIn");
+            s.input = UpnpSpeaker.input(s.control);
         } catch (IOException unknown) {
             // It's still listed, just not as one for a TV.
         }

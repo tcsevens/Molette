@@ -73,8 +73,8 @@ public class SpeakerTest {
                                         String at =
                                                 ask.contains(":ZonePlayer:")
                                                         ? "SERVER: Linux UPnP/1.0 Sonos/90.0\r\n"
-                                                              + "LOCATION:"
-                                                              + " http://127.0.0.1:1400/x.xml"
+                                                                + "LOCATION:"
+                                                                + " http://127.0.0.1:1400/x.xml"
                                                         : "LOCATION: http://127.0.0.1:99/desc.xml";
                                         for (String each :
                                                 new String[] {
@@ -149,7 +149,7 @@ public class SpeakerTest {
         ev.subscribe(s);
         arc.announce(
                 "<Volume channel=\"Master\" val=\"51\"/><Volume channel=\"LF\" val=\"100\"/><Mute"
-                    + " channel=\"Master\" val=\"1\"/>");
+                        + " channel=\"Master\" val=\"1\"/>");
         int[] g = got.poll(2, TimeUnit.SECONDS);
         check(g != null && g[0] == 51 && g[1] == 1, "outside change received, Master only");
         ev.subscribe(s);
@@ -175,6 +175,34 @@ public class SpeakerTest {
         arc.announce("<NightMode val=\"1\"/><DialogLevel val=\"0\"/>");
         g = got.poll(2, TimeUnit.SECONDS);
         check(g != null && g[0] == -1 && g[2] == 1 && g[3] == 0, "sound modes announced");
+        String[] formats = {
+            "0 null",
+            "21 null",
+            "33554454 null",
+            "7 Dolby 2.0",
+            "18 Dolby 5.1",
+            "59 Dolby Atmos",
+            "61 Dolby Atmos",
+            "63 Dolby Atmos",
+            "33554434 PCM 2.0",
+            "84934658 PCM 5.1",
+            "118489090 PCM 7.1",
+            "84934713 Dolby 5.1",
+            "84934714 Dolby Digital+ 5.1",
+            "118489148 Dolby TrueHD 7.1",
+            "84934718 Dolby PCM 5.1",
+            "84934721 DTS 5.1",
+            "99 null"
+        };
+        boolean right = true;
+        for (String each : formats) {
+            arc.format = Integer.parseInt(each.split(" ")[0]);
+            right &= each.equals(arc.format + " " + Format.of(s.format()));
+        }
+        check(right, "every sound format");
+        check(Format.of(2).isStereo() && !Format.of(33554488).isStereo(), "stereo");
+        check(Format.of(59).equals(Format.of(61)), "Atmos is Atmos, however it's sent");
+
         arc.plain = true;
         check(s.mode(Speaker.NIGHT) == -1, "a player without them says so");
 
@@ -201,6 +229,7 @@ public class SpeakerTest {
         l.mute(false);
         check(!l.muted(), "and back");
         check(l.mode(Speaker.NIGHT) == 0, "local sound modes found");
+        check(l.format() == -1, "but not the sound format");
         l.mode(Speaker.NIGHT, true);
         check(beam.night && !beam.voice && l.mode(Speaker.NIGHT) == 1, "local night sound");
         l.mode(Speaker.VOICE, true);

@@ -100,7 +100,7 @@
     <string name="log_about">En cas de bug, à récupérer avec un code QR</string>
     <string name="licence">Licence et crédits</string>
     <string name="privacy">Vie privée</string>
-    <string name="licence_text">© 2026 tcsevens. Licence MIT : tu peux utiliser, modifier et partager cette app, même dans une autre app, à condition de garder cette mention de copyright et le texte de la licence fourni avec le code source. Elle est fournie sans aucune garantie.\n\nLa partie websocket vient de Pochette, du même auteur.\n\nSonos est une marque de Sonos, Inc. Cette app n\'est pas affiliée à Sonos.</string>
+    <string name="licence_text">© 2026 tcsevens. Licence MIT : tu peux utiliser, modifier et partager cette app, même dans une autre app, à condition de garder cette mention de copyright et le texte de la licence fourni avec le code source. Elle est fournie sans aucune garantie.\n\nLa partie websocket vient de Pochette, du même auteur.\n\nSonos est une marque de Sonos, Inc., Dolby et Dolby Atmos de Dolby Laboratories, et DTS de DTS, Inc. Cette app n\'est affiliée à aucune d\'elles, et n\'affiche les logos que pour nommer le son que ta barre reçoit.</string>
     <string name="privacy_text">L\'app parle seulement à ton enceinte, sur ton réseau local. Pas de compte, pas de pub, pas de suivi, et l\'app n\'envoie rien sur Internet.\n\nLe service d\'accessibilité dessine la barre et reçoit les touches de la télécommande. Seules les touches de volume et les boutons choisis sont utilisés et notés. OK, les flèches et Retour ne servent que quand la barre ou son panneau des modes son est à l\'écran, et ne sont pas notés.\n\nLe journal reste sur cette box. Il n\'est lisible sur ton réseau que pendant que son code QR est affiché, et ne part par mail que si tu l\'envoies.</string>
     <string name="on">Activé</string>
     <string name="off">Désactivé</string>
@@ -160,7 +160,7 @@
     <string name="limit_none_now">Aucune limite sur la Sonos.</string>
     <string name="limit_kept">Enregistré dans Sonos. Le paramétrage peut se modifier dans l\'application Sonos ou ici même, il s\'applique en tout temps.</string>
     <string name="limit_all">Vaut pour tout ce que joue la Sonos : TV, musique et alarmes. Le son reste le même quand tu appliques, seul le chiffre change.</string>
-    <string name="limit_upnp">Nécessite l\'UPnP : active-le dans l\'app Sonos</string>
+    <string name="needs_upnp">Nécessite l\'UPnP : active-le dans l\'app Sonos</string>
     <string name="limit_lower">Le son est plus fort que ça en ce moment : appliquer la limite le baissera.</string>
     <string name="check">Vérifier et enregistrer</string>
     <string name="language">Langue · Language</string>
@@ -171,6 +171,14 @@
     <string name="hold_ok_why">Ouvre les modes quand la barre est affichée</string>
     <string name="exclusive">Exclusif aux Home Cinema Sonos</string>
     <string name="service_wait">Aucune enceinte connectée</string>
+    <string name="stereo">Stéréo</string>
+    <string name="format">Type de son</string>
+    <string name="format_why">Dolby Atmos, 5.1, stéréo… ce que ta barre reçoit de la TV.</string>
+    <string name="format_note">Notification</string>
+    <string name="format_note_why">Quand le type de son change</string>
+    <string name="format_bar">Logo dans la barre</string>
+    <string name="format_both">Notification et logo</string>
+    <string name="format_logo">Logo</string>
     <string-array name="languages"><item>Automatique</item><item>Français</item><item>English</item></string-array>
     <string-array name="styles">
         <item>Pilule</item>

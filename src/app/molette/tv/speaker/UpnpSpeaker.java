@@ -130,6 +130,16 @@ final class UpnpSpeaker extends Speaker {
         return to;
     }
 
+    /** It isn't announced: it has to be asked again and again. */
+    @Override public int format() throws IOException { return sonos ? input(control) : -1; }
+
+    /** The code of what comes in from the TV: 0 without a TV input, or without anything in it. */
+    static int input(URL control) throws IOException {
+        String zone = Upnp.soap(new URL(control, "/DeviceProperties/Control"),
+                "urn:schemas-upnp-org:service:DeviceProperties:1", "GetZoneInfo", "");
+        return Upnp.number(zone, "HTAudioIn");
+    }
+
     /** Reads one of a Sonos's sound settings, which it adds to UPnP's own under the name EQ. */
     private int setting(String name) throws IOException {
         return Upnp.number(call("GetEQ", "<EQType>" + name + "</EQType>"), "CurrentValue");

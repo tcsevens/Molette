@@ -113,8 +113,9 @@ final class LogPage extends Page {
         }
         b.append(", ").append(Prefs.host(activity).isEmpty() ? "automatic" : "fixed address");
         b.append("\nStyle ").append(Bar.style(activity));
-        b.append(", place ").append(Spot.column(activity)).append('/').append(Spot.row(activity));
+        b.append(", place ").append(Spot.BAR.column(activity)).append('/').append(Spot.BAR.row(activity));
         b.append(", number ").append(Bar.number(activity)).append(", mute ").append(Prefs.showsMute(activity));
+        b.append(", format ").append(Prefs.isOn(activity, Prefs.FORMAT_NOTE)).append('/').append(Prefs.isOn(activity, Prefs.FORMAT_IN_BAR));
         b.append(", step ").append(Prefs.step(activity)).append("\nButtons:");
         for (String key : Buttons.KEYS) b.append(' ').append(key).append(' ').append(Prefs.of(activity).getInt(key, 0)).append(' ');
         return b.toString().trim() + "\n";

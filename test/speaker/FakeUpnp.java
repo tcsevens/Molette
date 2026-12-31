@@ -18,6 +18,7 @@ final class FakeUpnp {
     final int max;
     int volume, mute, night, voice, renewals, signups;
     int limit = 100, loudest;
+    volatile int format;
     volatile boolean off, plain, stubborn, ultra;
     int enhanced;
     volatile FakeLocal twin;
@@ -149,6 +150,14 @@ final class FakeUpnp {
                     }
                     e.getResponseHeaders().set("SID", "uuid:1");
                     e.sendResponseHeaders(200, -1);
+                    e.close();
+                });
+        h.createContext(
+                "/DeviceProperties/Control",
+                e -> {
+                    byte[] r = ("<HTAudioIn>" + format + "</HTAudioIn>").getBytes();
+                    e.sendResponseHeaders(off ? 403 : 200, off ? -1 : r.length);
+                    if (!off) e.getResponseBody().write(r);
                     e.close();
                 });
         h.start();

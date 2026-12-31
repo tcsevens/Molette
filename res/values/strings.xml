@@ -100,7 +100,7 @@
     <string name="log_about">If something goes wrong, get it with a QR code</string>
     <string name="licence">License and credits</string>
     <string name="privacy">Privacy</string>
-    <string name="licence_text">© 2026 tcsevens. MIT license: you can use, change and share this app, even in another app, as long as you keep this copyright notice and the license text that comes with the source code. It comes without any warranty.\n\nThe websocket part comes from Pochette, by the same author.\n\nSonos is a trademark of Sonos, Inc. This app isn\'t affiliated with Sonos.</string>
+    <string name="licence_text">© 2026 tcsevens. MIT license: you can use, change and share this app, even in another app, as long as you keep this copyright notice and the license text that comes with the source code. It comes without any warranty.\n\nThe websocket part comes from Pochette, by the same author.\n\nSonos is a trademark of Sonos, Inc., Dolby and Dolby Atmos of Dolby Laboratories, and DTS of DTS, Inc. This app isn\'t affiliated with any of them, and only shows the logos to name the sound that your soundbar gets.</string>
     <string name="privacy_text">The app only talks to your speaker, on your home network. There\'s no account, no ads and no tracking, and the app sends nothing over the Internet.\n\nThe accessibility service draws the bar and receives the remote\'s keys. Only the volume keys and the buttons you choose are used and logged. OK, the arrows and Back are used only while the bar or its sound mode panel is on screen, and aren\'t logged.\n\nThe log stays on this box. It can be read on your network only while its QR code is on screen, and only leaves by email if you send it.</string>
     <string name="on">On</string>
     <string name="off">Off</string>
@@ -160,7 +160,7 @@
     <string name="limit_none_now">There\'s no limit on the Sonos.</string>
     <string name="limit_kept">Saved in Sonos. You can change it in the Sonos app or right here, and it applies at all times.</string>
     <string name="limit_all">For everything the Sonos plays: TV, music and alarms. The sound stays the same when you apply it, only the number changes.</string>
-    <string name="limit_upnp">Needs UPnP: turn it on in the Sonos app</string>
+    <string name="needs_upnp">Needs UPnP: turn it on in the Sonos app</string>
     <string name="limit_lower">It\'s louder than this right now: applying the limit will turn the sound down.</string>
     <string name="check">Check and save</string>
     <string name="language">Language · Langue</string>
@@ -171,6 +171,14 @@
     <string name="hold_ok_why">Opens the modes while the bar is shown</string>
     <string name="exclusive">Only on Sonos home theater speakers</string>
     <string name="service_wait">No speaker connected</string>
+    <string name="stereo">Stereo</string>
+    <string name="format">Sound format</string>
+    <string name="format_why">Dolby Atmos, 5.1, stereo… what your soundbar gets from the TV.</string>
+    <string name="format_note">Notification</string>
+    <string name="format_note_why">When the sound format changes</string>
+    <string name="format_bar">Logo in the volume bar</string>
+    <string name="format_both">Notification and logo</string>
+    <string name="format_logo">Logo</string>
     <string-array name="languages"><item>Automatic</item><item>Français</item><item>English</item></string-array>
     <string-array name="styles">
         <item>Pill</item>

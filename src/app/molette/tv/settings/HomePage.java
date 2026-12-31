@@ -38,7 +38,7 @@ final class HomePage extends Page {
         shownName = speakerName();
         section(IconView.SPEAKER, string(R.string.speaker), speakerChosen(), new SpeakerPage(navigator));
         String style = activity.getResources().getStringArray(R.array.styles)[Bar.style(activity)];
-        section(IconView.SCREEN, string(R.string.display), style + "  ·  " + Spot.label(activity), new DisplayPage(navigator));
+        section(IconView.SCREEN, string(R.string.display), style + "  ·  " + Spot.BAR.label(activity), new DisplayPage(navigator));
         section(IconView.REMOTE, string(R.string.buttons), string(R.string.buttons_about), new ButtonsPage(navigator));
         String version = activity.getString(R.string.version, MainActivity.version(activity));
         section(IconView.HEART, string(R.string.about), version, new AboutPage(navigator));

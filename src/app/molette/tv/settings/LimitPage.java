@@ -81,7 +81,7 @@ final class LimitPage extends Page {
         boolean removable = can && (now < NONE || remove.isFocused());
         if (remove.isEnabled() != removable) Ui.able(remove, removable);
 
-        if (noUpnp) tell(R.string.limit_upnp, Look.WARM);
+        if (noUpnp) tell(R.string.needs_upnp, Look.WARM);
         else if (!can) tell(R.string.no_answer, Look.WARM);
         else if (control.limitRefused()) tell(R.string.refused_why, Look.WARM);
         else if (done) tell(chosen == NONE ? R.string.limit_none_now : R.string.limit_kept, Look.GOOD);

@@ -73,7 +73,7 @@ final class StylePage extends Page {
         dark.setCornerRadius(ui.dp(8));
         tile.setBackground(dark);
         tile.setPadding(ui.dp(6), ui.dp(5), ui.dp(6), ui.dp(5));
-        VolumeView small = new VolumeView(activity, style, Bar.number(activity), false, true, false);
+        VolumeView small = new VolumeView(activity, style, Bar.number(activity), false, true, false, null);
         small.set(48, false);
         tile.addView(small, new FrameLayout.LayoutParams(-1, -1));
         card.addView(tile, new LinearLayout.LayoutParams(-1, ui.dp(76)));
@@ -86,8 +86,8 @@ final class StylePage extends Page {
     /** Shows a style at its real size. */
     private void show(int style) {
         stage.removeAllViews();
-        boolean onLeft = Spot.column(activity) == 0;
-        sample = new VolumeView(activity, style, Bar.number(activity), onLeft, false, false);
+        boolean onLeft = Spot.BAR.column(activity) == 0;
+        sample = new VolumeView(activity, style, Bar.number(activity), onLeft, false, false, null);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(ui.dp(Bar.width(style)), ui.dp(Bar.height(style)), Gravity.CENTER);
         if (style == Bar.EDGE) {
             p.height = -1;

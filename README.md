@@ -15,6 +15,7 @@ It's made for Sonos soundbars and Android TV / Google TV boxes. No account, no c
 - **The real volume**, even when it's changed by another remote or the Sonos app.
 - **Nine bar styles**, with or without the number, in nine places on the screen.
 - **Night Sound and Speech Enhancement** over a film: hold OK while the bar is on screen, then use left, right and OK. A small ring shows which ones are on.
+- **Sound format**: a small notification when the soundbar starts to get Dolby Atmos, 5.1, DTS, multichannel PCM or stereo, and its logo in the bar. Each one can be turned off. Sonos only, with UPnP on.
 - **Volume limit**: lowers the Sonos's maximum and spreads the whole bar over the volumes you really use. It's saved in the Sonos, applies to everything it plays, and stays if you uninstall the app. Setting it needs UPnP, which is on by default in the Sonos app.
 - **Remote buttons**: give mute, sleep or a sound mode to a button you don't use. If your box passes volume keys on to apps, Molette also sends them to the soundbar, 1 to 10 steps per press.
 - **English and French.**
@@ -38,7 +39,9 @@ Remote ──▶ TV or box ──▶ Sonos soundbar
 3. **Drawing.** An Android accessibility service draws the bar over other apps. The same service can receive the remote's keys.
 4. **Talking back.** Volume, mute, sound modes and the volume limit are sent straight to the soundbar.
 
-Molette speaks UPnP first. If UPnP is turned off in the Sonos app, it switches to Sonos's local websocket by itself, for everything but setting the volume limit.
+Molette speaks UPnP first. If UPnP is turned off in the Sonos app, it switches to Sonos's local websocket by itself, for everything but setting the volume limit and showing the sound format.
+
+The Sonos doesn't announce the sound format, so Molette asks for it every few seconds while the box is awake. The notification can come a few seconds after the change.
 
 ## What you need
 
@@ -56,7 +59,7 @@ Molette speaks UPnP first. If UPnP is turned off in the Sonos app, it switches t
 Good to know:
 
 - **Volume keys.** On some setups the remote talks straight to the TV, and its volume keys never reach the box. The bar still shows the right volume, but "Volume per press" has no effect on the remote.
-- **Without UPnP.** The volume, mute and sound modes work on a Beam with UPnP turned off. The volume limit is shown but grayed out, as the Sonos only lets UPnP change it. Turn UPnP on in the Sonos app to set it: it stays when you turn UPnP off again.
+- **Without UPnP.** The volume, mute and sound modes work on a Beam with UPnP turned off. The volume limit is shown but grayed out, as the Sonos only lets UPnP change it. Turn UPnP on in the Sonos app to set it: it stays when you turn UPnP off again. The sound format needs UPnP all the time.
 - **Sound modes** are only on Sonos home theater speakers. On others they're grayed out.
 - **Power button.** Android never passes the real one on to apps. Another button can put the box to sleep (Android 9 or later), which turns the TV off if HDMI-CEC is set up for it.
 - **Holding OK.** A short press on OK still goes to the app you're watching. Before Android 13, that app also gets the long one.
@@ -126,4 +129,4 @@ Inspired by [Look Hear](https://github.com/Fofer/look-hear). Built on code from 
 
 [MIT](LICENSE): use it in anything you like, as long as you keep the copyright notice and the license text. If you reuse it, I'd love to hear about it, and a link back would be appreciated. That's a request, not a condition.
 
-An independent project, not affiliated with or endorsed by Sonos. Sonos is a trademark of Sonos, Inc.
+An independent project, not affiliated with or endorsed by Sonos. Sonos is a trademark of Sonos, Inc., Dolby and Dolby Atmos of Dolby Laboratories, and DTS of DTS, Inc. Their logos only name the sound that your soundbar gets. They come from [Simple Icons](https://simpleicons.org) (CC0) and [Custom Brand Icons](https://github.com/elax46/custom-brand-icons) (MIT).
