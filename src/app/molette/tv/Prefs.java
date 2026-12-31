@@ -37,7 +37,10 @@ public final class Prefs {
     /** How much a press changes the volume. */
     public static int step(Context c) { return of(c).getInt(STEP, 2); }
 
-    public static boolean isOn(Context c, String key) { return of(c).getBoolean(key, true); }
+    public static boolean isOn(Context c, String key) {
+        boolean atFirst = !key.equals(FORMAT_NOTE) && !key.equals(FORMAT_EVERY);
+        return of(c).getBoolean(key, atFirst);
+    }
 
     public static boolean showsMute(Context c) { return isOn(c, SHOW_MUTE); }
 
