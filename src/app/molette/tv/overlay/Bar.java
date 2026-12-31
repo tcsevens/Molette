@@ -11,7 +11,7 @@ import app.molette.tv.Prefs;
 public final class Bar {
     public static final int PILL = 0, COLUMN = 1, DIAL = 2, PINK = 3, WHITE = 4, SLIDER = 5, BUTTONS = 6, FOLLOW = 7, EDGE = 8;
     private static final int[] WIDTHS = {288, 60, 116, 64, 64, 56, 104, 120, 140}, HEIGHTS = {52, 260, 116, 316, 316, 326, 164, 330, 320};
-    private static final int SLIDER_LOGO = 50, LOGO = 52, PILL_LOGO = 56; // what the logo adds
+    private static final int SLIDER_LOGO = 50, LOGO = 52, PILL_LOGO = 56, BUTTONS_LOGO = 34; // what the logo adds
     private static final int INK = 0xF0131417;
 
     // What to draw.
@@ -37,13 +37,13 @@ public final class Bar {
 
     public static int height(int style, boolean ring, boolean logo) {
         if (style == PILL || style == EDGE) return HEIGHTS[style];
-        return HEIGHTS[style] + (ring ? style == SLIDER ? 40 : style == BUTTONS ? 58 : 56 : 0) + (logo ? above(style) : 0);
+        return HEIGHTS[style] + (ring ? style == SLIDER ? 40 : style == BUTTONS ? 58 : 56 : 0) + (logo ? style == BUTTONS ? BUTTONS_LOGO : above(style) : 0);
     }
 
     /** How much room the logo takes above the bar. */
     private static int above(int style) {
         switch (style) {
-            case PILL: case EDGE: return 0;
+            case PILL: case EDGE: case BUTTONS: return 0;
             case SLIDER: return SLIDER_LOGO;
             case FOLLOW: return LOGO - 6; // it's tall, and the panel has to fit under it
             default: return LOGO;
@@ -64,7 +64,7 @@ public final class Bar {
             case SLIDER: return ring.draw(c, 28, 340, 36);
             case COLUMN: return round(c, 30, 294);
             case DIAL: return round(c, 58, 150);
-            case BUTTONS: return round(c, 52, 200);
+            case BUTTONS: return round(c, 52, logo == null ? 200 : 200 + BUTTONS_LOGO);
             case FOLLOW: return round(c, left ? 22 : 98, 364);
             case EDGE: return round(c, left ? 44 : w - 44, h - 104);
             default: return round(c, 32, 350);
@@ -78,7 +78,7 @@ public final class Bar {
         return ring.draw(c, x, y, 34);
     }
 
-    /** In the bar if it's a box, or in a box of its own above it. */
+    /** In the bar if it's a box, or in a box of its own above it. A small one, under the minus, for the buttons. */
     private void logo(Canvas c, float w, float h) {
         boolean tiny = thick > 1;
         if (style == PILL) {
@@ -89,11 +89,17 @@ public final class Bar {
             logo.stack(c, 28, (number ? 0 : 32) - 20, tiny);
             return;
         }
+        if (style == BUTTONS) {
+            float half = tiny ? 30 : logo.shortWidth() / 2 + 9, tall = tiny ? 12 : 11;
+            p.setStyle(Paint.Style.FILL);
+            box(c, 52 - half, 186 - tall, 52 + half, 186 + tall, tall, 0x8C131417);
+            if (tiny) logo.stack(c, 52, 186, true); else logo.shortLine(c, 52, 186);
+            return;
+        }
         float x = 32, y = -30;
         switch (style) {
             case COLUMN: x = 30; if (!number) y += 52; break;
             case DIAL: x = 58; break;
-            case BUTTONS: x = 52; break;
             case FOLLOW: x = left ? 26 : 94; y += 6; break;
             case EDGE:
                 if (tiny) return; // no room
