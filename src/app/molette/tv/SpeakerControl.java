@@ -39,12 +39,15 @@ public final class SpeakerControl implements Announcements.Listener {
 
         void speakerLost();
 
-        /** {@link #format} changed. News: it's another one than the last that was heard, and not just the first. */
+        /** {@link #format} changed, or a video started. News: it's worth a notification. */
         void formatChanged(boolean news);
     }
 
     private static final int RENEW_MS = 120000, POLL_MS = 2000; // while connected, with and without announcements
     private static final int FORMAT_MS = 3000, SURE_MS = 800; // between two looks at the sound format, and to be sure of a new one
+    /** After a video starts: before its format is sure, and for how long to wait for one. */
+    private static final int SETTLE_MS = 2500, NO_SOUND_MS = 20000;
+    private static final int AGAIN_MS = 8000; // between two notifications for the same format, unless another video started
     private static final int SOON_MS = 2000, RETRY_MS = 10000; // while not connected, at first and later
     private static final int PATIENCE_MS = 40000; // before offering help
     private static final int REFUSED_MS = 8000; // how long a refusal stays on the settings page
@@ -65,6 +68,7 @@ public final class SpeakerControl implements Announcements.Listener {
     private String silent; // the address of one that makes no announcements
     private String lastError; // the last one logged
     private int formatCode = -1, newCode = -1; // the sound format, and one seen only once. -1 before the first.
+    private long videoStarted; // when, or 0 if its format was already told
 
     // Main thread only.
     private int volume = -1; // until it's known
@@ -75,6 +79,7 @@ public final class SpeakerControl implements Announcements.Listener {
     private long commandedAt = -10000, refusedAt = -REFUSED_MS;
     private boolean limiting, limitRefused;
     private Format format, lastFormat; // now, null without sound, and the last one that wasn't null
+    private long toldAt;
     private volatile int limit = -1; // the volume limit: 100 without, or -1 if this speaker can't
 
     private final Runnable connect = new Runnable() {
@@ -263,6 +268,17 @@ public final class SpeakerControl implements Announcements.Listener {
 
     // Sound format
 
+    /** An app started to play something, on the box. */
+    void videoStarted() {
+        net.post(new Runnable() {
+            @Override public void run() {
+                videoStarted = SystemClock.uptimeMillis();
+                net.removeCallbacks(lookAtFormat);
+                net.postDelayed(lookAtFormat, SURE_MS);
+            }
+        });
+    }
+
     /** Net thread: asks for the format now, and again in a while. {@link #join} starts it. */
     private void lookAtFormat() {
         Speaker from = speaker;
@@ -272,17 +288,23 @@ public final class SpeakerControl implements Announcements.Listener {
             try {
                 int code = from.format();
                 if (code < 0) {
-                    heardFormat(null, false);
+                    heardFormat(null, false, false);
                     return;
                 }
                 // A new one has to be seen twice: there can be others for a moment when a film starts.
+                long playing = videoStarted == 0 ? 0 : SystemClock.uptimeMillis() - videoStarted;
                 if (code != formatCode && code != newCode && formatCode >= 0) next = SURE_MS;
                 else if (code != formatCode) {
                     Format now = Format.of(code);
                     Journal.add("Sound format: " + (now == null ? "none" : now) + ", code " + code);
-                    heardFormat(now, formatCode >= 0);
+                    heardFormat(now, formatCode >= 0, videoStarted != 0);
+                    if (now != null && formatCode >= 0) videoStarted = 0;
                     formatCode = code;
-                }
+                } else if (playing >= SETTLE_MS && Format.of(code) != null) {
+                    heardFormat(Format.of(code), true, true);
+                    videoStarted = 0;
+                } else if (playing >= NO_SOUND_MS) videoStarted = 0;
+                if (videoStarted != 0) next = SURE_MS;
                 newCode = code;
             } catch (IOException | RuntimeException e) {
                 // Whether it's still there is up to connect().
@@ -297,10 +319,14 @@ public final class SpeakerControl implements Announcements.Listener {
                 && context.getSystemService(PowerManager.class).isInteractive();
     }
 
-    private void heardFormat(final Format now, final boolean tell) {
+    /** Tell: this isn't just the first look. Video: another one started, so the same format can be told again. */
+    private void heardFormat(final Format now, final boolean tell, final boolean video) {
         ui.post(new Runnable() {
             @Override public void run() {
-                boolean news = tell && now != null && !now.equals(lastFormat);
+                long time = SystemClock.uptimeMillis();
+                boolean again = Prefs.isOn(context, Prefs.FORMAT_EVERY) && (video || time - toldAt >= AGAIN_MS);
+                boolean news = tell && now != null && (again || !now.equals(lastFormat));
+                if (news) toldAt = time;
                 format = now;
                 if (now != null) lastFormat = now;
                 display.formatChanged(news);

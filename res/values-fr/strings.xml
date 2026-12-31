@@ -172,10 +172,11 @@
     <string name="exclusive">Exclusif aux Home Cinema Sonos</string>
     <string name="service_wait">Aucune enceinte connectée</string>
     <string name="stereo">Stéréo</string>
-    <string name="format">Type de son</string>
+    <string name="format">Flux audio</string>
     <string name="format_why">Dolby Atmos, 5.1, stéréo… ce que ta barre reçoit de la TV.</string>
     <string name="format_note">Notification</string>
-    <string name="format_note_why">Quand le type de son change</string>
+    <string name="format_every">À chaque vidéo</string>
+    <string name="format_change">Si le flux change</string>
     <string name="format_bar">Logo dans la barre</string>
     <string name="format_both">Notification et logo</string>
     <string name="format_logo">Logo</string>

@@ -172,10 +172,11 @@
     <string name="exclusive">Only on Sonos home theater speakers</string>
     <string name="service_wait">No speaker connected</string>
     <string name="stereo">Stereo</string>
-    <string name="format">Sound format</string>
+    <string name="format">Audio stream</string>
     <string name="format_why">Dolby Atmos, 5.1, stereo… what your soundbar gets from the TV.</string>
     <string name="format_note">Notification</string>
-    <string name="format_note_why">When the sound format changes</string>
+    <string name="format_every">For every video</string>
+    <string name="format_change">When it changes</string>
     <string name="format_bar">Logo in the volume bar</string>
     <string name="format_both">Notification and logo</string>
     <string name="format_logo">Logo</string>

@@ -16,8 +16,8 @@ public final class Prefs {
     public static final String SHOW_MUTE = "showMute";
     public static final String RING_IN_BAR = "hint", RING_SPOT = "ringSpot", RING_CLEAR = "ringClear";
 
-    /** The sound format: its notification, its logo in the bar, and where and how the notification shows. */
-    public static final String FORMAT_NOTE = "formatNote", FORMAT_IN_BAR = "formatBar";
+    /** The sound format: its notification, also for a video with the same one as before, and its logo in the bar. */
+    public static final String FORMAT_NOTE = "formatNote", FORMAT_EVERY = "formatEvery", FORMAT_IN_BAR = "formatBar";
     public static final String FORMAT_COLUMN = "formatColumn", FORMAT_ROW = "formatRow", FORMAT_CLEAR = "formatClear";
 
     // Buttons. The ones chosen for something are in Buttons.

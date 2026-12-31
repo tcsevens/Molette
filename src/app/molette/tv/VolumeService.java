@@ -33,6 +33,9 @@ public final class VolumeService extends AccessibilityService {
     public final Overlay overlay = new Overlay(this, ui);
     public final SpeakerControl control = new SpeakerControl(this, ui, overlay);
     public final Keys keys = new Keys(this, ui, control, overlay);
+    private final Playback playback = new Playback(new Runnable() {
+        @Override public void run() { control.videoStarted(); }
+    });
     private Resources translated; // in the language chosen, or null for the TV's own
 
     private final BroadcastReceiver screenOn = new BroadcastReceiver() {
@@ -56,6 +59,7 @@ public final class VolumeService extends AccessibilityService {
         control.start();
         registerReceiver(screenOn, new IntentFilter(Intent.ACTION_SCREEN_ON));
         running = this;
+        playback.listen(this, ui);
         Journal.open(new File(getFilesDir(), Journal.FILE));
         languageChanged();
         Journal.add("Service started");
@@ -77,6 +81,7 @@ public final class VolumeService extends AccessibilityService {
         overlay.removeAll();
         if (control.started()) {
             unregisterReceiver(screenOn);
+            playback.stop();
             control.stop();
         }
         super.onDestroy();

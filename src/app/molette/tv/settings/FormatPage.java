@@ -25,7 +25,15 @@ final class FormatPage extends Page {
     @Override void build() {
         heading(string(R.string.format_why));
         preview = new Preview(navigator, Preview.FORMAT);
-        toggle(string(R.string.format_note), string(R.string.format_note_why), Prefs.FORMAT_NOTE, R.string.yes, R.string.no);
+        final Row[] note = new Row[1];
+        note[0] = row(string(R.string.format_note), null, string(when()), new Runnable() {
+            @Override public void run() {
+                boolean on = Prefs.isOn(activity, Prefs.FORMAT_NOTE), every = Prefs.isOn(activity, Prefs.FORMAT_EVERY);
+                Prefs.of(activity).edit().putBoolean(Prefs.FORMAT_NOTE, !on || every).putBoolean(Prefs.FORMAT_EVERY, !on).apply();
+                note[0].setValue(string(when()));
+                preview.draw();
+            }
+        });
         toggle(string(R.string.format_bar), null, Prefs.FORMAT_IN_BAR, R.string.yes, R.string.no);
         link(string(R.string.position), null, Spot.FORMAT.label(activity), new PositionPage(navigator, Spot.FORMAT));
         final Row[] clear = new Row[1];
@@ -37,6 +45,12 @@ final class FormatPage extends Page {
                 preview.draw();
             }
         });
+    }
+
+    /** For every video, only when the format changes, or never. */
+    private int when() {
+        if (!Prefs.isOn(activity, Prefs.FORMAT_NOTE)) return R.string.no;
+        return Prefs.isOn(activity, Prefs.FORMAT_EVERY) ? R.string.format_every : R.string.format_change;
     }
 
     @Override void focusStart() { focus(navigator.lastRow(this)); }

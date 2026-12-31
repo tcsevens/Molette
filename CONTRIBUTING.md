@@ -20,7 +20,8 @@ All of it is in `src/app/molette/tv/`:
 | `speaker/` | Finding speakers and talking to them. No Android here, apart from `Mdns`, so it can be tested on a computer. |
 | `overlay/` | What's drawn over the film: the nine bars (`Bar`), the round for the sound modes (`Ring`), the panel, the badge, the notification for the sound format (`FormatNote`, `Logo`), and where they go (`Spot`). |
 | `settings/` | One class per page, all made from `Page`. `Navigator` goes from one to another, and `Ui` makes the common pieces. |
-| The folder itself | The two entry points above, and what everyone uses: `Prefs` (saved settings), `Buttons`, `Journal` (the log), `Look` (colors and fonts), `Lang`. |
+| The folder itself | The two entry points above, and what everyone uses: `Prefs` (saved settings), `Buttons`, `Journal` (the log), `Look` (colors and fonts), `Lang`. `Playback` notices when a video starts. |
+| `stubs/`, at the root | The parts of a newer Android that the app uses, only for the compiler. |
 
 ## Good to know
 
