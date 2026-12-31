@@ -13,7 +13,7 @@ It's made for Sonos soundbars and Android TV / Google TV boxes. No account, no c
 ## Features
 
 - **The real volume**, even when it's changed by another remote or the Sonos app.
-- **Nine bar styles**, with or without the number, in nine places on the screen.
+- **Ten bar styles**, with or without the number, in nine places on the screen.
 - **Night Sound and Speech Enhancement** over a film: hold OK while the bar is on screen, then use left, right and OK. A small ring shows which ones are on.
 - **Audio stream**: a small notification for what the soundbar gets, such as Dolby Atmos, 5.1, DTS, multichannel PCM or stereo, and its logo in the bar. It shows for every video, or only when it changes. Each one can be turned off. Sonos only, with UPnP on.
 - **Volume limit**: lowers the Sonos's maximum and spreads the whole bar over the volumes you really use. It's saved in the Sonos, applies to everything it plays, and stays if you uninstall the app. Setting it needs UPnP, which is on by default in the Sonos app.

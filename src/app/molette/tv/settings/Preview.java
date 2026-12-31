@@ -26,7 +26,7 @@ final class Preview {
 
     private static final int FRAME = 0xFF4E3743;
     private static final float SCALE = 0.42f;
-    private static final int EDGE = 9, NOTE = 26; // in dp
+    private static final int EDGE = 9, EDGE_Y = 6, NOTE = 26; // in dp
 
     private final Navigator navigator;
     private final Context context;
@@ -106,7 +106,7 @@ final class Preview {
 
     private boolean hasLogo() {
         SpeakerControl control = Page.control();
-        return Prefs.isOn(context, Prefs.FORMAT_IN_BAR) && (about == FORMAT || control != null && control.format() != null);
+        return Bar.logo(context) && (about == FORMAT || control != null && control.format() != null);
     }
 
     private VolumeView bar() {
@@ -131,7 +131,8 @@ final class Preview {
     }
 
     private FrameLayout.LayoutParams margins(FrameLayout.LayoutParams p) {
-        p.leftMargin = p.rightMargin = p.topMargin = p.bottomMargin = ui.dp(EDGE);
+        p.leftMargin = p.rightMargin = ui.dp(EDGE);
+        p.topMargin = p.bottomMargin = ui.dp(EDGE_Y);
         return p;
     }
 

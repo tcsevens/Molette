@@ -65,27 +65,13 @@ final class Logo {
         words(c, name, x, y, 20);
     }
 
-    // On one short line, for the small label in the bar
-
-    float shortWidth() {
-        p.setTextSize(12);
-        return p.measureText(shortName()) + (maker == null ? 0 : wide(maker, 11 * makerHeight) + 5);
-    }
-
-    /** Around this point. */
-    void shortLine(Canvas c, float x, float y) {
-        x -= shortWidth() / 2;
-        if (maker != null) {
-            draw(c, maker, x, y, 11 * makerHeight);
-            x += wide(maker, 11 * makerHeight) + 5;
-        }
-        p.setTextAlign(Paint.Align.LEFT);
-        words(c, shortName(), x, y, 12);
-    }
-
-    private String shortName() { return (above + " " + below).trim(); }
-
     // Two short lines, for the bar
+
+    /** The color from now on. */
+    void color(int color) {
+        p.setColor(color);
+        if (maker != null) maker.setTint(color);
+    }
 
     /** Around this point, at most 48 wide and 40 tall. A tiny picture only has room for one of them. */
     void stack(Canvas c, float x, float y, boolean tiny) {
@@ -105,7 +91,7 @@ final class Logo {
 
     private void fit(Canvas c, String words, float x, float y, float size) {
         p.setTextSize(size);
-        words(c, words, x, y, Math.min(size, size * 48 / p.measureText(words)));
+        words(c, words, x, y, Math.min(size, size * 44 / p.measureText(words)));
     }
 
     private void words(Canvas c, String words, float x, float y, float size) {

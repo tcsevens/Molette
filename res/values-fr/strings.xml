@@ -178,6 +178,8 @@
     <string name="format_every">À chaque vidéo</string>
     <string name="format_change">Si le flux change</string>
     <string name="format_bar">Logo dans la barre</string>
+    <string name="format_plus">Logo dans le +</string>
+    <string name="format_plus_why">Pour le style « Plus et moins »</string>
     <string name="format_both">Notification et logo</string>
     <string name="format_logo">Logo</string>
     <string-array name="languages"><item>Automatique</item><item>Français</item><item>English</item></string-array>
@@ -191,6 +193,7 @@
         <item>Plus et moins</item>
         <item>Chiffre qui suit</item>
         <item>Liseré</item>
+        <item>Capsule</item>
     </string-array>
     <string-array name="places">
         <item>En haut à gauche</item>

@@ -7,11 +7,12 @@ import android.graphics.Paint;
 import app.molette.tv.Look;
 import app.molette.tv.Prefs;
 
-/** The nine looks of the volume bar. Everything is in dp. */
+/** The ten looks of the volume bar. Everything is in dp. */
 public final class Bar {
-    public static final int PILL = 0, COLUMN = 1, DIAL = 2, PINK = 3, WHITE = 4, SLIDER = 5, BUTTONS = 6, FOLLOW = 7, EDGE = 8;
-    private static final int[] WIDTHS = {288, 60, 116, 64, 64, 56, 104, 120, 140}, HEIGHTS = {52, 260, 116, 316, 316, 326, 164, 330, 320};
-    private static final int SLIDER_LOGO = 50, LOGO = 52, PILL_LOGO = 56, BUTTONS_LOGO = 34; // what the logo adds
+    public static final int PILL = 0, COLUMN = 1, DIAL = 2, PINK = 3, WHITE = 4, SLIDER = 5, BUTTONS = 6, FOLLOW = 7, EDGE = 8, CAPSULE = 9;
+    private static final int[] WIDTHS = {288, 60, 116, 64, 64, 56, 104, 120, 140, 64};
+    private static final int[] HEIGHTS = {52, 260, 116, 316, 316, 326, 164, 330, 320, 164};
+    private static final int SLIDER_LOGO = 50, LOGO = 52, PILL_LOGO = 56, BUTTONS_LOGO = 40, CAPSULE_LOGO = 56; // what the logo adds
     private static final int INK = 0xF0131417;
 
     // What to draw.
@@ -28,6 +29,11 @@ public final class Bar {
 
     public static boolean number(Context c) { return Prefs.isOn(c, Prefs.NUMBER); }
 
+    /** Whether the logo of the sound format goes in the bar. The plus and minus have a setting of their own. */
+    public static boolean logo(Context c) {
+        return Prefs.isOn(c, Prefs.FORMAT_IN_BAR) && (style(c) != BUTTONS || Prefs.isOn(c, Prefs.FORMAT_IN_PLUS));
+    }
+
     public static int width(int style) { return WIDTHS[style]; }
 
     /** With the ring and the logo, which make most of them longer. */
@@ -37,15 +43,16 @@ public final class Bar {
 
     public static int height(int style, boolean ring, boolean logo) {
         if (style == PILL || style == EDGE) return HEIGHTS[style];
-        int more = ring ? style == SLIDER ? 40 : style == BUTTONS ? 58 : 56 : 0;
-        if (logo) more += style == BUTTONS ? BUTTONS_LOGO : above(style);
+        int more = ring ? style == SLIDER ? 40 : style == BUTTONS || style == CAPSULE ? 58 : 56 : 0;
+        if (logo) more += style == CAPSULE ? CAPSULE_LOGO : above(style);
         return HEIGHTS[style] + more;
     }
 
     /** How much room the logo takes above the bar. */
     private static int above(int style) {
         switch (style) {
-            case PILL: case EDGE: case BUTTONS: return 0;
+            case PILL: case EDGE: case CAPSULE: return 0;
+            case BUTTONS: return BUTTONS_LOGO;
             case SLIDER: return SLIDER_LOGO;
             case FOLLOW: return LOGO - 6; // it's tall, and the panel has to fit under it
             default: return LOGO;
@@ -58,7 +65,7 @@ public final class Bar {
     /** Returns whether it's still moving. */
     boolean draw(Canvas c, float w, float h) {
         if (logo != null) c.translate(0, above(style));
-        bar(c, w, style == EDGE ? h : HEIGHTS[style]);
+        bar(c, w, style == EDGE || style == CAPSULE ? h : HEIGHTS[style]);
         if (logo != null) logo(c, w, h);
         if (ring == null) return false;
         switch (style) {
@@ -66,7 +73,8 @@ public final class Bar {
             case SLIDER: return ring.draw(c, 28, 340, 36);
             case COLUMN: return round(c, 30, 294);
             case DIAL: return round(c, 58, 150);
-            case BUTTONS: return round(c, 52, logo == null ? 200 : 200 + BUTTONS_LOGO);
+            case BUTTONS: return round(c, 52, 200);
+            case CAPSULE: return round(c, 32, h - 34);
             case FOLLOW: return round(c, left ? 22 : 98, 364);
             case EDGE: return round(c, left ? 44 : w - 44, h - 104);
             default: return round(c, 32, 350);
@@ -80,7 +88,7 @@ public final class Bar {
         return ring.draw(c, x, y, 34);
     }
 
-    /** In the bar if it's a box, or in a box of its own above it. A small one, under the minus, for the buttons. */
+    /** In the bar if it's a box, or in a box of its own above it. The plus is one too: it's long enough for both. */
     private void logo(Canvas c, float w, float h) {
         boolean tiny = thick > 1;
         if (style == PILL) {
@@ -92,10 +100,12 @@ public final class Bar {
             return;
         }
         if (style == BUTTONS) {
-            float half = tiny ? 30 : logo.shortWidth() / 2 + 9, tall = tiny ? 12 : 11;
-            p.setStyle(Paint.Style.FILL);
-            box(c, 52 - half, 186 - tall, 52 + half, 186 + tall, tall, 0x8C131417);
-            if (tiny) logo.stack(c, 52, 186, true); else logo.shortLine(c, 52, 186);
+            logo.color(direction > 0 && !muted ? 0xFF131417 : Look.WHITE);
+            logo.stack(c, 52, -11, tiny);
+            return;
+        }
+        if (style == CAPSULE) {
+            logo.stack(c, 32, 191, tiny);
             return;
         }
         float x = 32, y = -30;
@@ -184,8 +194,8 @@ public final class Bar {
                 break;
             }
             case BUTTONS:
-                button(c, 24, true, direction > 0 && !muted);
-                button(c, 140, false, direction < 0 && !muted);
+                button(c, 52, 24, logo == null ? 0 : BUTTONS_LOGO, true, direction > 0 && !muted);
+                button(c, 52, 140, 0, false, direction < 0 && !muted);
                 shadow(true);
                 if (number) {
                     p.setTypeface(Look.MEDIUM);
@@ -197,6 +207,7 @@ public final class Bar {
                 } else speaker(c, 52, 82, 32, icon);
                 shadow(false);
                 break;
+            case CAPSULE: capsule(c, h, ink); break;
             case FOLLOW: {
                 float x = left ? 0 : 120 - 10 * thick, at = 310 - 290 * part;
                 box(c, x, 20, x + 10 * thick, 310, 5 * thick, 0xB3131417);
@@ -231,6 +242,15 @@ public final class Bar {
         }
     }
 
+    /** The plus, the level, the minus, the logo and the round, one under the other. */
+    private void capsule(Canvas c, float h, int ink) {
+        box(c, 0, 0, 64, h, 32, 0x8C131417);
+        button(c, 32, 32, -1, true, direction > 0 && !muted);
+        button(c, 32, 132, -1, false, direction < 0 && !muted);
+        if (number && !muted) digits(c, 32, 82, 28, ink, false); else speaker(c, 32, 82, 30, muted ? Look.WARM : ink);
+        if (logo != null) box(c, 18, 167, 46, 168.5f, 0, 0x4DF4F4F5);
+    }
+
     private void box(Canvas c, float l, float t, float r, float b, float round, int color) {
         p.setColor(color);
         c.drawRoundRect(l, t, r, b, round, round, p);
@@ -244,14 +264,14 @@ public final class Bar {
         c.restore();
     }
 
-    private void button(Canvas c, float y, boolean plus, boolean on) {
-        p.setColor(on ? Look.WHITE : 0x8C131417);
-        c.drawCircle(52, y, 24, p);
+    /** More: how much taller it is at the top, or -1 for no background unless it's on. */
+    private void button(Canvas c, float x, float y, int more, boolean plus, boolean on) {
+        if (on || more >= 0) box(c, x - 24, y - 24 - Math.max(0, more), x + 24, y + 24, 24, on ? Look.WHITE : 0x8C131417);
         p.setColor(on ? 0xFF131417 : Look.WHITE);
         p.setStrokeWidth(2.2f);
         p.setStrokeCap(Paint.Cap.ROUND);
-        c.drawLine(45, y, 59, y, p);
-        if (plus) c.drawLine(52, y - 7, 52, y + 7, p);
+        c.drawLine(x - 7, y, x + 7, y, p);
+        if (plus) c.drawLine(x, y - 7, x, y + 7, p);
     }
 
     private void speaker(Canvas c, float x, float y, float size, int color) {

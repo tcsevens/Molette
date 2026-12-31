@@ -2,15 +2,18 @@
 package app.molette.tv.settings;
 
 import android.content.Context;
+import android.view.View;
 import app.molette.tv.Prefs;
 import app.molette.tv.R;
 import app.molette.tv.overlay.BadgeView;
+import app.molette.tv.overlay.Bar;
 import app.molette.tv.overlay.NoteView;
 import app.molette.tv.overlay.Spot;
 
 /** The sound format: a notification when it changes, and a logo in the bar. */
 final class FormatPage extends Page {
     private Preview preview;
+    private Row inPlus;
 
     FormatPage(Navigator navigator) { super(navigator, R.string.format); }
 
@@ -35,6 +38,8 @@ final class FormatPage extends Page {
             }
         });
         toggle(string(R.string.format_bar), null, Prefs.FORMAT_IN_BAR, R.string.yes, R.string.no);
+        inPlus = toggle(string(R.string.format_plus), string(R.string.format_plus_why), Prefs.FORMAT_IN_PLUS, R.string.yes, R.string.no);
+        showInPlus();
         link(string(R.string.position), null, Spot.FORMAT.label(activity), new PositionPage(navigator, Spot.FORMAT));
         final Row[] clear = new Row[1];
         clear[0] = row(string(R.string.clear), null, NoteView.clear(activity) + " %", new Runnable() {
@@ -57,5 +62,14 @@ final class FormatPage extends Page {
 
     @Override void update() { preview.update(); }
 
-    @Override void toggled() { preview.draw(); }
+    @Override void toggled() {
+        showInPlus();
+        preview.draw();
+    }
+
+    /** Only for the bar it's about, and if there are logos at all. */
+    private void showInPlus() {
+        boolean useful = Bar.style(activity) == Bar.BUTTONS && Prefs.isOn(activity, Prefs.FORMAT_IN_BAR);
+        inPlus.setVisibility(useful ? View.VISIBLE : View.GONE);
+    }
 }

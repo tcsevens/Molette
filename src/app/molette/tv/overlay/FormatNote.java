@@ -14,7 +14,7 @@ import app.molette.tv.speaker.Format;
 /** The small notification for a new sound format. It has a window and a time of its own, and makes room for the bar. */
 final class FormatNote {
     private static final int SHOWN_MS = 3500, FADE_MS = 250;
-    private static final int EDGE_X = 48, GAP = 12; // in dp
+    private static final int GAP = 12; // in dp
 
     private final VolumeService service;
     private final Overlay overlay;
@@ -52,7 +52,7 @@ final class FormatNote {
     }
 
     private WindowManager.LayoutParams place(NoteView v) {
-        WindowManager.LayoutParams place = overlay.place(v.width(NoteView.HEIGHT), NoteView.HEIGHT, Spot.FORMAT, EDGE_X);
+        WindowManager.LayoutParams place = overlay.place(v.width(NoteView.HEIGHT), NoteView.HEIGHT, Spot.FORMAT);
         DisplayMetrics metrics = service.getResources().getDisplayMetrics();
         Rect screen = new Rect(0, 0, metrics.widthPixels, metrics.heightPixels);
         Rect taken = new Rect();

@@ -14,9 +14,9 @@ import app.molette.tv.overlay.Bar;
 import app.molette.tv.overlay.Spot;
 import app.molette.tv.overlay.VolumeView;
 
-/** The nine styles, three by three. The one in focus is on the left at its real size. */
+/** The ten styles, four by four. The one in focus is on the left at its real size. */
 final class StylePage extends Page {
-    private static final int PER_LINE = 3;
+    private static final int PER_LINE = 4;
 
     private FrameLayout stage;
     private VolumeView sample; // on the stage
@@ -44,6 +44,11 @@ final class StylePage extends Page {
             line.addView(card, p);
             if (style == Bar.style(activity)) chosen = card;
         }
+        // Keeps the last ones as wide as the others.
+        int missing = (PER_LINE - names.length % PER_LINE) % PER_LINE;
+        LinearLayout.LayoutParams rest = new LinearLayout.LayoutParams(0, 1, missing);
+        rest.leftMargin = ui.dp(8 * missing);
+        if (missing > 0) line.addView(new View(activity), rest);
         show(Bar.style(activity));
     }
 

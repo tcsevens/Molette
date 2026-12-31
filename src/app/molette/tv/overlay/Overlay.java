@@ -27,7 +27,7 @@ public final class Overlay implements SpeakerControl.Display {
     /** How long OK has to be held on the bar to open the panel. */
     public static final int HOLD_OK_MS = 500;
     private static final int SHOWN_MS = 2000, PANEL_MS = 7000, FADE_MS = 180;
-    private static final int BAR_X = 24, EDGE_Y = 27; // how far from the edges of the screen, in dp
+    private static final int EDGE_X = 24, EDGE_Y = 14; // how far from the edges of the screen, in dp
 
     private final VolumeService service;
     private final Handler ui;
@@ -104,7 +104,7 @@ public final class Overlay implements SpeakerControl.Display {
     private void show() {
         if (control().volume() < 0) return;
         boolean withRing = control().hasModes() && Prefs.isOn(service, Prefs.RING_IN_BAR);
-        Format format = Prefs.isOn(service, Prefs.FORMAT_IN_BAR) ? control().format() : null;
+        Format format = Bar.logo(service) ? control().format() : null;
         if (bar() == null || (ring() != null) != withRing || bar().hasLogo() != (format != null)) remove();
         try {
             if (view == null) addBar(withRing, format);
@@ -206,7 +206,7 @@ public final class Overlay implements SpeakerControl.Display {
         int style = Bar.style(service), column = Spot.BAR.column(service), row = Spot.BAR.row(service);
         boolean withRing = ring() != null, withLogo = bar().hasLogo();
         int barWidth = Bar.width(style, withRing, withLogo), barHeight = Bar.height(style, withRing, withLogo);
-        int left = column == 0 ? BAR_X : column == 1 ? (screen - barWidth) / 2 : screen - BAR_X - barWidth;
+        int left = column == 0 ? EDGE_X : column == 1 ? (screen - barWidth) / 2 : screen - EDGE_X - barWidth;
         boolean meets = left < (screen + width) / 2 + 12 && left + barWidth > (screen - width) / 2 - 12;
         if (style == Bar.EDGE || !meets) return EDGE_Y;
         if (row == 2) return EDGE_Y + barHeight + 12;
@@ -273,10 +273,10 @@ public final class Overlay implements SpeakerControl.Display {
     }
 
     /** Where the bar goes, for a window of this size in dp. */
-    private WindowManager.LayoutParams place(int width, int height) { return place(width, height, Spot.BAR, BAR_X); }
+    private WindowManager.LayoutParams place(int width, int height) { return place(width, height, Spot.BAR); }
 
-    /** A window of this size, in one of the nine places, this far from the left or right edge. All in dp. */
-    WindowManager.LayoutParams place(int width, int height, Spot spot, int edge) {
+    /** A window of this size, in dp, in one of the nine places. */
+    WindowManager.LayoutParams place(int width, int height, Spot spot) {
         WindowManager.LayoutParams place = new WindowManager.LayoutParams();
         place.width = Math.round(width * density());
         place.height = Math.round(height * density());
@@ -287,7 +287,7 @@ public final class Overlay implements SpeakerControl.Display {
                 | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
         place.setTitle(service.getString(R.string.app_name));
         place.gravity = spot.gravity(service);
-        if (spot.column(service) != 1) place.x = Math.round(edge * density());
+        if (spot.column(service) != 1) place.x = Math.round(EDGE_X * density());
         if (spot.row(service) != 1) place.y = Math.round(EDGE_Y * density());
         return place;
     }

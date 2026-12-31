@@ -18,6 +18,7 @@ public final class Prefs {
 
     /** The sound format: its notification, also for a video with the same one as before, and its logo in the bar. */
     public static final String FORMAT_NOTE = "formatNote", FORMAT_EVERY = "formatEvery", FORMAT_IN_BAR = "formatBar";
+    public static final String FORMAT_IN_PLUS = "formatPlus"; // with the plus and minus bar only
     public static final String FORMAT_COLUMN = "formatColumn", FORMAT_ROW = "formatRow", FORMAT_CLEAR = "formatClear";
 
     // Buttons. The ones chosen for something are in Buttons.
