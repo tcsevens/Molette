@@ -16,12 +16,17 @@ import java.util.List;
 final class Playback extends AudioManager.AudioPlaybackCallback {
     private static final int JUMP_MS = 300; // a shorter silence is a jump in the same video
 
-    private final Runnable started;
+    interface Listener {
+        /** True for something new, and false when nothing plays any more. */
+        void changed(boolean playing);
+    }
+
+    private final Listener listener;
     private AudioManager audio;
     private int players;
     private long quietSince;
 
-    Playback(Runnable started) { this.started = started; }
+    Playback(Listener listener) { this.listener = listener; }
 
     void listen(Context context, Handler handler) {
         audio = context.getSystemService(AudioManager.class);
@@ -36,9 +41,10 @@ final class Playback extends AudioManager.AudioPlaybackCallback {
         for (AudioPlaybackConfiguration each : playing) if (isMedia(each.getAudioAttributes().getUsage())) now++;
         long time = SystemClock.uptimeMillis();
         boolean more = now > players && (players > 0 || time - quietSince >= JUMP_MS);
-        if (now == 0 && players > 0) quietSince = time;
+        boolean stops = now == 0 && players > 0;
+        if (stops) quietSince = time;
         players = now;
-        if (more) started.run();
+        if (more || stops) listener.changed(more);
     }
 
     /** Not the clicks of the menus. */

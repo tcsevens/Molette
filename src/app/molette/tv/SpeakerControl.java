@@ -8,6 +8,7 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import app.molette.tv.speaker.Announcements;
 import app.molette.tv.speaker.Format;
+import app.molette.tv.speaker.FormatWatch;
 import app.molette.tv.speaker.Local;
 import app.molette.tv.speaker.Speaker;
 import app.molette.tv.speaker.Speakers;
@@ -44,10 +45,6 @@ public final class SpeakerControl implements Announcements.Listener {
     }
 
     private static final int RENEW_MS = 120000, POLL_MS = 2000; // while connected, with and without announcements
-    private static final int FORMAT_MS = 3000, SURE_MS = 800; // between two looks at the sound format, and to be sure of a new one
-    /** After a video starts: before its format is sure, and for how long to wait for one. */
-    private static final int SETTLE_MS = 2500, NO_SOUND_MS = 20000;
-    private static final int AGAIN_MS = 8000; // between two notifications for the same format, unless another video started
     private static final int SOON_MS = 2000, RETRY_MS = 10000; // while not connected, at first and later
     private static final int PATIENCE_MS = 40000; // before offering help
     private static final int REFUSED_MS = 8000; // how long a refusal stays on the settings page
@@ -67,8 +64,8 @@ public final class SpeakerControl implements Announcements.Listener {
     private Announcements announcements;
     private String silent; // the address of one that makes no announcements
     private String lastError; // the last one logged
-    private int formatCode = -1, newCode = -1; // the sound format, and one seen only once. -1 before the first.
-    private long videoStarted; // when, or 0 if its format was already told
+    private final FormatWatch watch = new FormatWatch();
+    private long videoStarted; // for the log
 
     // Main thread only.
     private int volume = -1; // until it's known
@@ -78,8 +75,7 @@ public final class SpeakerControl implements Announcements.Listener {
     private boolean sending, keyHeld;
     private long commandedAt = -10000, refusedAt = -REFUSED_MS;
     private boolean limiting, limitRefused;
-    private Format format, lastFormat; // now, null without sound, and the last one that wasn't null
-    private long toldAt;
+    private Format format; // or null without sound
     private volatile int limit = -1; // the volume limit: 100 without, or -1 if this speaker can't
 
     private final Runnable connect = new Runnable() {
@@ -260,7 +256,7 @@ public final class SpeakerControl implements Announcements.Listener {
         boolean polled = now.address.equals(silent);
         if (polled && !other) changed(now, volumeNow, mutedNow ? 1 : 0, -1, -1);
         speaker = now;
-        if (other) formatCode = newCode = -1;
+        if (other) watch.reset();
         net.removeCallbacks(lookAtFormat);
         net.post(lookAtFormat);
         return polled ? POLL_MS : RENEW_MS;
@@ -268,13 +264,14 @@ public final class SpeakerControl implements Announcements.Listener {
 
     // Sound format
 
-    /** An app started to play something, on the box. */
-    void videoStarted() {
+    /** An app on the box started to play something, or the last one stopped. */
+    void videoChanged(final boolean playing) {
+        final long now = SystemClock.uptimeMillis();
         net.post(new Runnable() {
             @Override public void run() {
-                videoStarted = SystemClock.uptimeMillis();
+                if (playing) watch.videoStarted(videoStarted = now); else watch.videoStopped(now);
                 net.removeCallbacks(lookAtFormat);
-                net.postDelayed(lookAtFormat, SURE_MS);
+                net.post(lookAtFormat);
             }
         });
     }
@@ -283,34 +280,25 @@ public final class SpeakerControl implements Announcements.Listener {
     private void lookAtFormat() {
         Speaker from = speaker;
         if (from == null) return;
-        int next = FORMAT_MS;
         if (formatWanted()) {
             try {
                 int code = from.format();
                 if (code < 0) {
-                    heardFormat(null, false, false);
+                    heardFormat(null, false);
                     return;
                 }
-                // A new one has to be seen twice: there can be others for a moment when a film starts.
-                long playing = videoStarted == 0 ? 0 : SystemClock.uptimeMillis() - videoStarted;
-                if (code != formatCode && code != newCode && formatCode >= 0) next = SURE_MS;
-                else if (code != formatCode) {
-                    Format now = Format.of(code);
-                    Journal.add("Sound format: " + (now == null ? "none" : now) + ", code " + code);
-                    heardFormat(now, formatCode >= 0, videoStarted != 0);
-                    if (now != null && formatCode >= 0) videoStarted = 0;
-                    formatCode = code;
-                } else if (playing >= SETTLE_MS && Format.of(code) != null) {
-                    heardFormat(Format.of(code), true, true);
-                    videoStarted = 0;
-                } else if (playing >= NO_SOUND_MS) videoStarted = 0;
-                if (videoStarted != 0) next = SURE_MS;
-                newCode = code;
+                long now = SystemClock.uptimeMillis();
+                boolean changed = watch.look(code, now), news = watch.tells(Prefs.isOn(context, Prefs.FORMAT_EVERY), now);
+                Format format = watch.format();
+                if (changed) Journal.add("Sound format: " + (format == null ? "none" : format) + ", code " + code);
+                if (news) Journal.add("Told " + format + ", " + (now - videoStarted) + " ms after the last video started");
+                if (changed || news) heardFormat(format, news);
             } catch (IOException | RuntimeException e) {
                 // Whether it's still there is up to connect().
             }
         }
-        net.postDelayed(lookAtFormat, next);
+        net.removeCallbacks(lookAtFormat);
+        net.postDelayed(lookAtFormat, watch.next(SystemClock.uptimeMillis()));
     }
 
     /** Not while the box sleeps, or if it's shown nowhere. */
@@ -319,16 +307,10 @@ public final class SpeakerControl implements Announcements.Listener {
                 && context.getSystemService(PowerManager.class).isInteractive();
     }
 
-    /** Tell: this isn't just the first look. Video: another one started, so the same format can be told again. */
-    private void heardFormat(final Format now, final boolean tell, final boolean video) {
+    private void heardFormat(final Format now, final boolean news) {
         ui.post(new Runnable() {
             @Override public void run() {
-                long time = SystemClock.uptimeMillis();
-                boolean again = Prefs.isOn(context, Prefs.FORMAT_EVERY) && (video || time - toldAt >= AGAIN_MS);
-                boolean news = tell && now != null && (again || !now.equals(lastFormat));
-                if (news) toldAt = time;
                 format = now;
-                if (now != null) lastFormat = now;
                 display.formatChanged(news);
             }
         });

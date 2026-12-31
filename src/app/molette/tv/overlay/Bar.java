@@ -37,7 +37,9 @@ public final class Bar {
 
     public static int height(int style, boolean ring, boolean logo) {
         if (style == PILL || style == EDGE) return HEIGHTS[style];
-        return HEIGHTS[style] + (ring ? style == SLIDER ? 40 : style == BUTTONS ? 58 : 56 : 0) + (logo ? style == BUTTONS ? BUTTONS_LOGO : above(style) : 0);
+        int more = ring ? style == SLIDER ? 40 : style == BUTTONS ? 58 : 56 : 0;
+        if (logo) more += style == BUTTONS ? BUTTONS_LOGO : above(style);
+        return HEIGHTS[style] + more;
     }
 
     /** How much room the logo takes above the bar. */

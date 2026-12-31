@@ -41,7 +41,7 @@ Remote ──▶ TV or box ──▶ Sonos soundbar
 
 Molette speaks UPnP first. If UPnP is turned off in the Sonos app, it switches to Sonos's local websocket by itself, for everything but setting the volume limit and showing the sound format.
 
-The Sonos doesn't announce the sound format, so Molette asks for it every few seconds while the box is awake. It also looks as soon as an app on the box starts to play something. The notification comes a few seconds later.
+The Sonos doesn't announce the sound format, so Molette asks for it every few seconds while the box is awake. It also looks as soon as an app on the box starts to play something. The notification comes a second or two later.
 
 ## What you need
 

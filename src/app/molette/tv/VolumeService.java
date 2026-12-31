@@ -33,8 +33,8 @@ public final class VolumeService extends AccessibilityService {
     public final Overlay overlay = new Overlay(this, ui);
     public final SpeakerControl control = new SpeakerControl(this, ui, overlay);
     public final Keys keys = new Keys(this, ui, control, overlay);
-    private final Playback playback = new Playback(new Runnable() {
-        @Override public void run() { control.videoStarted(); }
+    private final Playback playback = new Playback(new Playback.Listener() {
+        @Override public void changed(boolean playing) { control.videoChanged(playing); }
     });
     private Resources translated; // in the language chosen, or null for the TV's own
 

@@ -203,6 +203,49 @@ public class SpeakerTest {
         check(Format.of(2).isStereo() && !Format.of(33554488).isStereo(), "stereo");
         check(Format.of(59).equals(Format.of(61)), "Atmos is Atmos, however it's sent");
 
+        int stereo = 33554434, dolby = 84934713, none = 33554454;
+        check(watch(true, "" + dolby, 0, 5000).equals(""), "the first format isn't news");
+        check(
+                watch(true, "" + dolby, 0, 1000, "start", 5000).equals("Dolby 5.1 at 2500"),
+                "a video with the same one");
+        check(
+                watch(false, "" + dolby, 0, 1000, "start", 5000).equals(""),
+                "unless only changes are told");
+        check(
+                watch(
+                                true,
+                                "" + dolby,
+                                0,
+                                1000,
+                                "stop",
+                                500,
+                                "" + stereo,
+                                900,
+                                "start",
+                                300,
+                                "" + dolby,
+                                5000)
+                        .equals("Dolby 5.1 at 3000"),
+                "quick once it's back, and not the stereo in between");
+        check(
+                watch(false, "" + stereo, 0, 1000, "start", 700, "59", 5000)
+                        .equals("Dolby Atmos at 2000"),
+                "Atmos is told at once");
+        check(
+                watch(false, "" + dolby, 0, 1000, "start", 400, "" + stereo, 5000)
+                        .equals("PCM 2.0 at 3000"),
+                "stereo once it's sure");
+        check(
+                watch(true, "" + dolby, 0, 1000, "stop", 300, "" + stereo, 15000).equals(""),
+                "nothing when a film is left");
+        check(
+                watch(true, "" + dolby, 0, 1000, "start", 100, "" + none, 9000, "" + dolby, 5000)
+                        .equals("Dolby 5.1 at 10500"),
+                "waits for the sound");
+        check(
+                watch(false, "" + stereo, 0, 4000, "63", 9000).startsWith("Dolby Atmos"),
+                "without a video on the box");
+
         arc.plain = true;
         check(s.mode(Speaker.NIGHT) == -1, "a player without them says so");
 
@@ -396,5 +439,33 @@ public class SpeakerTest {
         arc.h.stop(0);
         fails(s::volume, "offline fails cleanly");
         System.exit(0);
+    }
+
+    /**
+     * Codes, start, stop, and how long each lasts: returns what's told, and when, looking every 250
+     * ms.
+     */
+    private static String watch(boolean every, Object... steps) {
+        FormatWatch w = new FormatWatch();
+        StringBuilder all = new StringBuilder();
+        long time = 0, until = 0;
+        int code = 0;
+        for (Object step : steps) {
+            if (step.equals("start")) w.videoStarted(until);
+            else if (step.equals("stop")) w.videoStopped(until);
+            else if (step instanceof String) code = Integer.parseInt((String) step);
+            else {
+                until += (Integer) step;
+                for (; time <= until; time += 250) {
+                    w.look(code, time + 1);
+                    if (w.tells(every, time + 1))
+                        all.append(all.length() == 0 ? "" : ", ")
+                                .append(w.format())
+                                .append(" at ")
+                                .append(time);
+                }
+            }
+        }
+        return all.toString();
     }
 }
