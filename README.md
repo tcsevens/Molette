@@ -17,7 +17,7 @@ It's made for Sonos soundbars and Android TV / Google TV boxes. No account, no c
 - **Night Sound and Speech Enhancement** over a film: hold OK while the bar is on screen, then use left, right and OK. A small ring shows which ones are on.
 - **Audio stream**: a small notification for what the soundbar gets, such as Dolby Atmos, 5.1, DTS, multichannel PCM or stereo, and its logo in the bar. It shows for every video, or only when it changes. Each one can be turned off. Sonos only, with UPnP on.
 - **Volume limit**: lowers the Sonos's maximum and spreads the whole bar over the volumes you really use. It's saved in the Sonos, applies to everything it plays, and stays if you uninstall the app. Setting it needs UPnP, which is on by default in the Sonos app.
-- **Remote buttons**: give mute, sleep or a sound mode to a button you don't use. If your box passes volume keys on to apps, Molette also sends them to the soundbar, 1 to 10 steps per press.
+- **Remote buttons**: give mute, sleep, a sound mode or opening an app to a button you don't use. If your box passes volume keys on to apps, Molette also sends them to the soundbar, 1 to 10 steps per press.
 - **English and French.**
 
 | | |

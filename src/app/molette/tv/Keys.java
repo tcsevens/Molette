@@ -82,6 +82,13 @@ public final class Keys {
             if (first) power(down);
             return true;
         }
+        if (id == Buttons.chosen(service, Buttons.APP) && Apps.chosen(service) != null) {
+            if (down && first) {
+                Journal.add("Key: opens an app");
+                Apps.open(service, Apps.chosen(service));
+            }
+            return true;
+        }
         for (int role = Buttons.NIGHT; role <= Buttons.VOICE; role++) {
             int mode = Buttons.mode(role);
             if (id != Buttons.chosen(service, role) || control.speaker() == null || control.lacks(mode)) continue;

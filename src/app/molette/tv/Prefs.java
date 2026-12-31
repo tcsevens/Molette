@@ -22,6 +22,7 @@ public final class Prefs {
     public static final String FORMAT_COLUMN = "formatColumn", FORMAT_ROW = "formatRow", FORMAT_CLEAR = "formatClear";
 
     // Buttons. The ones chosen for something are in Buttons.
+    public static final String APP = "app"; // the package name of the one that a button opens
     public static final String STEP = "step", HOLD_OK = "holdOk";
     public static final int MOST_STEP = 10;
 

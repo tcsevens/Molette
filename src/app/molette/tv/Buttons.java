@@ -9,8 +9,8 @@ import java.util.Locale;
 /** The remote's buttons that were chosen for something. */
 public final class Buttons {
     /** What a button can be chosen for, and the names under which it's saved, in the same order. */
-    public static final int MUTE = 0, POWER = 1, NIGHT = 2, VOICE = 3;
-    public static final String[] KEYS = {"muteKey", "powerKey", "nightKey", "voiceKey"};
+    public static final int MUTE = 0, POWER = 1, NIGHT = 2, VOICE = 3, APP = 4;
+    public static final String[] KEYS = {"muteKey", "powerKey", "nightKey", "voiceKey", "appKey"};
 
     /** Buttons Android has no name for are told apart by their scan code, kept at this or below. */
     private static final int UNNAMED = -1000;
@@ -18,7 +18,7 @@ public final class Buttons {
     private Buttons() {}
 
     /** The sound mode that a role changes, or -1. */
-    public static int mode(int role) { return role < NIGHT ? -1 : role - NIGHT; }
+    public static int mode(int role) { return role < NIGHT || role > VOICE ? -1 : role - NIGHT; }
 
     /** The button chosen, as {@link #id} gives it, or 0. */
     static int chosen(Context c, int role) { return Prefs.of(c).getInt(KEYS[role], 0); }

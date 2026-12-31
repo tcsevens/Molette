@@ -3,6 +3,7 @@ package app.molette.tv.settings;
 
 import android.view.Gravity;
 import android.widget.LinearLayout;
+import app.molette.tv.Apps;
 import app.molette.tv.Buttons;
 import app.molette.tv.Prefs;
 import app.molette.tv.R;
@@ -31,7 +32,8 @@ final class ButtonsPage extends Page {
             if (lacks(Buttons.mode(role))) locked(name, null, R.string.exclusive);
             else {
                 String button = Buttons.isChosen(activity, role) ? Buttons.name(activity, role) : string(R.string.pick);
-                link(name, null, button, new ButtonPage(navigator, role));
+                String app = role == Buttons.APP ? Apps.chosen(activity) : null;
+                link(name, app == null ? null : Apps.name(activity, app), button, new ButtonPage(navigator, role));
             }
         }
     }
